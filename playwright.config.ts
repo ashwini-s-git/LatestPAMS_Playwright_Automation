@@ -19,14 +19,14 @@ export default defineConfig({
   expect: { timeout: 5_000 },
   reporter: [
     ['list'],
-    ['html', { open: 'never', outputFolder: `playwright-report/${runDir}` }],
+    ['html', { open: 'never', outputFolder: `playwright-report/${runDir}`, title: `${PROJECT.name} ${ENV_NAME.toUpperCase()} Test Report` }],
     ['junit', { outputFile: `test-results/${runDir}/junit.xml` }],
     ['json', { outputFile: `test-results/${runDir}/results.json` }],
   ],
   use: {
     baseURL,
-    // Headless by default (headed Chrome cannot launch on this machine). Override with HEADLESS=false.
-    headless: process.env.HEADLESS ? process.env.HEADLESS === 'false' : false,
+    // Headless by default. Set HEADLESS=false explicitly to run a headed browser.
+    headless: process.env.HEADLESS ? process.env.HEADLESS !== 'false' : true,
     testIdAttribute: process.env.TEST_ID_ATTRIBUTE ?? PROJECT.testIdAttribute ?? 'data-test',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',

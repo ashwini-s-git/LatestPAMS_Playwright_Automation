@@ -11,7 +11,8 @@
     "test:headed": "playwright test --headed --project=chromium",
     "test:list": "playwright test --list",
     "typecheck": "tsc --noEmit",
-    "report": "playwright show-report"
+    "report": "node scripts/show-report.js",
+    "report:index": "node scripts/report-index.js"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.1",

@@ -1,0 +1,93 @@
+# Azure DevOps pipeline for Ash Playwright Typescript Framework.
+# This pipeline is intended to run manually from Azure Pipelines.
+name: Ash-Playwright-$(Date:yyyyMMdd)-$(Rev:r)
+
+trigger: none
+pr: none
+
+parameters:
+  - name: suite
+    displayName: Suite
+    type: string
+    default: smoke
+    values: [smoke, regression, all]
+  - name: app
+    displayName: Application (config/projects.ts)
+    type: string
+    default: occ
+    values: [occ, banking, insurance]
+  - name: environment
+    displayName: Environment (config/environments/<app>/<name>.env)
+    type: string
+    default: qa
+    values: [qa, uat]
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  - group: playwright-secrets
+
+steps:
+  - task: NodeTool@0
+    inputs:
+      versionSpec: '20.x'
+
+  - script: npm ci
+    displayName: Install dependencies
+
+  - script: npx playwright install --with-deps chromium
+    displayName: Install browsers
+
+  - script: npm run typecheck
+    displayName: Type check
+
+  - script: |
+      if [ "${{ parameters.suite }}" = "all" ]; then
+        npx playwright test
+      else
+        npx playwright test --grep @${{ parameters.suite }}
+      fi
+    displayName: Run Playwright tests
+    env:
+      CI: 'true'
+      HEADLESS: 'true'
+      APP: ${{ parameters.app }}
+      ENV: ${{ parameters.environment }}
+      QA_USER: $(QA_USER)
+      QA_USER_PASSWORD: $(QA_USER_PASSWORD)
+      OCC_QA_USER: $(OCC_QA_USER)
+      OCC_QA_PASSWORD: $(OCC_QA_PASSWORD)
+      OCC_UAT_USER: $(OCC_UAT_USER)
+      OCC_UAT_PASSWORD: $(OCC_UAT_PASSWORD)
+      BANKING_QA_USER: $(BANKING_QA_USER)
+      BANKING_QA_PASSWORD: $(BANKING_QA_PASSWORD)
+      BANKING_UAT_USER: $(BANKING_UAT_USER)
+      BANKING_UAT_PASSWORD: $(BANKING_UAT_PASSWORD)
+      INSURANCE_QA_USER: $(INSURANCE_QA_USER)
+      INSURANCE_QA_PASSWORD: $(INSURANCE_QA_PASSWORD)
+      INSURANCE_UAT_USER: $(INSURANCE_UAT_USER)
+      INSURANCE_UAT_PASSWORD: $(INSURANCE_UAT_PASSWORD)
+
+  - task: PublishTestResults@2
+    condition: always()
+    inputs:
+      testResultsFormat: JUnit
+      testResultsFiles: test-results/${{ parameters.app }}/${{ parameters.environment }}/junit.xml
+      testRunTitle: Ash Playwright ${{ parameters.app }} ${{ parameters.suite }} (${{ parameters.environment }})
+      mergeTestResults: true
+      failTaskOnFailedTests: true
+
+  - task: PublishPipelineArtifact@1
+    condition: always()
+    inputs:
+      targetPath: playwright-report/${{ parameters.app }}/${{ parameters.environment }}
+      artifact: ash-playwright-report-${{ parameters.app }}-${{ parameters.environment }}
+    displayName: Publish HTML report
+
+  - task: PublishPipelineArtifact@1
+    condition: always()
+    inputs:
+      targetPath: test-results/${{ parameters.app }}/${{ parameters.environment }}
+      artifact: ash-playwright-results-${{ parameters.app }}-${{ parameters.environment }}
+    displayName: Publish traces, screenshots, videos

@@ -1,7 +1,9 @@
-# Azure DevOps pipeline. Secrets (QA_USER, QA_USER_PASSWORD) come from a variable group / secret variables.
-trigger:
-  branches:
-    include: [main]
+# Azure DevOps pipeline. Secrets come from the playwright-secrets variable group.
+name: Playwright-$(Date:yyyyMMdd)-$(Rev:r)
+
+trigger: none
+
+pr: none
 
 parameters:
   - name: suite
@@ -24,7 +26,7 @@ pool:
   vmImage: ubuntu-latest
 
 variables:
-  - group: playwright-secrets # define QA_USER and QA_USER_PASSWORD (secret) in Pipelines > Library
+  - group: playwright-secrets
 
 steps:
   - task: NodeTool@0
@@ -37,6 +39,9 @@ steps:
   - script: npx playwright install --with-deps chromium
     displayName: Install browsers
 
+  - script: npm run typecheck
+    displayName: Type check
+
   - script: |
       if [ "${{ parameters.suite }}" = "all" ]; then
         npx playwright test
@@ -46,11 +51,23 @@ steps:
     displayName: Run Playwright tests
     env:
       CI: 'true'
+      HEADLESS: 'true'
       APP: ${{ parameters.app }}
       ENV: ${{ parameters.environment }}
-      QA_USER: $(QA_USER) # legacy occ credentials
+      QA_USER: $(QA_USER)
       QA_USER_PASSWORD: $(QA_USER_PASSWORD)
-      # add <APP>_<ENV>_USER / <APP>_<ENV>_PASSWORD secrets for each app/env you run
+      OCC_QA_USER: $(OCC_QA_USER)
+      OCC_QA_PASSWORD: $(OCC_QA_PASSWORD)
+      OCC_UAT_USER: $(OCC_UAT_USER)
+      OCC_UAT_PASSWORD: $(OCC_UAT_PASSWORD)
+      BANKING_QA_USER: $(BANKING_QA_USER)
+      BANKING_QA_PASSWORD: $(BANKING_QA_PASSWORD)
+      BANKING_UAT_USER: $(BANKING_UAT_USER)
+      BANKING_UAT_PASSWORD: $(BANKING_UAT_PASSWORD)
+      INSURANCE_QA_USER: $(INSURANCE_QA_USER)
+      INSURANCE_QA_PASSWORD: $(INSURANCE_QA_PASSWORD)
+      INSURANCE_UAT_USER: $(INSURANCE_UAT_USER)
+      INSURANCE_UAT_PASSWORD: $(INSURANCE_UAT_PASSWORD)
 
   - task: PublishTestResults@2
     condition: always()
@@ -58,6 +75,8 @@ steps:
       testResultsFormat: JUnit
       testResultsFiles: test-results/${{ parameters.app }}/${{ parameters.environment }}/junit.xml
       testRunTitle: Playwright ${{ parameters.app }} ${{ parameters.suite }} (${{ parameters.environment }})
+      mergeTestResults: true
+      failTaskOnFailedTests: true
 
   - task: PublishPipelineArtifact@1
     condition: always()
