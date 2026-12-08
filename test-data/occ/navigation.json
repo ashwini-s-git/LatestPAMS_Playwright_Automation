@@ -1,6 +1,0 @@
-{
-  "homeUrl": "/static/cases",
-  "cartUrl": "/static/cases",
-  "homeTitle": "Cases",
-  "menuLinks": ["allItems", "about", "messages", "reset"]
-}

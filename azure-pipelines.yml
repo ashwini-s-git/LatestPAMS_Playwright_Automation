@@ -11,13 +11,8 @@ parameters:
     type: string
     default: smoke
     values: [smoke, regression, all]
-  - name: app
-    displayName: Application (config/projects.ts)
-    type: string
-    default: occ
-    values: [occ, banking, insurance]
   - name: environment
-    displayName: Environment (config/environments/<app>/<name>.env)
+    displayName: Environment
     type: string
     default: qa
     values: [qa, uat]
@@ -52,42 +47,31 @@ steps:
     env:
       CI: 'true'
       HEADLESS: 'true'
-      APP: ${{ parameters.app }}
       ENV: ${{ parameters.environment }}
-      QA_USER: $(QA_USER)
-      QA_USER_PASSWORD: $(QA_USER_PASSWORD)
-      OCC_QA_USER: $(OCC_QA_USER)
-      OCC_QA_PASSWORD: $(OCC_QA_PASSWORD)
-      OCC_UAT_USER: $(OCC_UAT_USER)
-      OCC_UAT_PASSWORD: $(OCC_UAT_PASSWORD)
-      BANKING_QA_USER: $(BANKING_QA_USER)
-      BANKING_QA_PASSWORD: $(BANKING_QA_PASSWORD)
-      BANKING_UAT_USER: $(BANKING_UAT_USER)
-      BANKING_UAT_PASSWORD: $(BANKING_UAT_PASSWORD)
-      INSURANCE_QA_USER: $(INSURANCE_QA_USER)
-      INSURANCE_QA_PASSWORD: $(INSURANCE_QA_PASSWORD)
-      INSURANCE_UAT_USER: $(INSURANCE_UAT_USER)
-      INSURANCE_UAT_PASSWORD: $(INSURANCE_UAT_PASSWORD)
+      TEST_QA_USER: $(TEST_QA_USER)
+      TEST_QA_PASSWORD: $(TEST_QA_PASSWORD)
+      TEST_UAT_USER: $(TEST_UAT_USER)
+      TEST_UAT_PASSWORD: $(TEST_UAT_PASSWORD)
 
   - task: PublishTestResults@2
     condition: always()
     inputs:
       testResultsFormat: JUnit
-      testResultsFiles: test-results/${{ parameters.app }}/${{ parameters.environment }}/junit.xml
-      testRunTitle: Playwright ${{ parameters.app }} ${{ parameters.suite }} (${{ parameters.environment }})
+      testResultsFiles: test-results/${{ parameters.environment }}/junit.xml
+      testRunTitle: Playwright ${{ parameters.suite }} (${{ parameters.environment }})
       mergeTestResults: true
       failTaskOnFailedTests: true
 
   - task: PublishPipelineArtifact@1
     condition: always()
     inputs:
-      targetPath: playwright-report/${{ parameters.app }}/${{ parameters.environment }}
-      artifact: playwright-report-${{ parameters.app }}-${{ parameters.environment }}
+      targetPath: playwright-report/${{ parameters.environment }}
+      artifact: playwright-report-${{ parameters.environment }}
     displayName: Publish HTML report
 
   - task: PublishPipelineArtifact@1
     condition: always()
     inputs:
-      targetPath: test-results/${{ parameters.app }}/${{ parameters.environment }}
-      artifact: test-results-${{ parameters.app }}-${{ parameters.environment }}
+      targetPath: test-results/${{ parameters.environment }}
+      artifact: test-results-${{ parameters.environment }}
     displayName: Publish traces, screenshots, videos

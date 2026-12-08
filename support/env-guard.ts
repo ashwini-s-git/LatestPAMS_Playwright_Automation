@@ -3,19 +3,19 @@
 // Supports the "never touch production" rule. Do not bypass; add hosts to ALLOWED_HOSTS
 // only after confirming they are NON-production.
 
-import { ENV_NAME, PROJECT } from './env';
+import { ENV_NAME } from './env';
 
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
 
-/** Test-user credentials for the active app/env: <PREFIX>_<ENV>_USER/_PASSWORD, falling back to legacy QA_USER/QA_USER_PASSWORD for the occ app only. */
+/** Test-user credentials for the active environment. */
 export function getCredentials(): { username: string; password: string } {
-  const prefix = `${PROJECT.credentialPrefix}_${ENV_NAME.toUpperCase()}`;
-  const pick = (suffix: string, legacy: string): string => {
-    const value = process.env[`${prefix}_${suffix}`] ?? (PROJECT.name === 'occ' ? process.env[legacy] : undefined);
-    if (!value) throw new Error(`Missing credential ${prefix}_${suffix} (legacy fallback: ${legacy}). Set it in .env.`);
+  const prefix = `TEST_${ENV_NAME.toUpperCase()}`;
+  const pick = (suffix: string): string => {
+    const value = process.env[`${prefix}_${suffix}`];
+    if (!value) throw new Error(`Missing credential ${prefix}_${suffix}. Set it in .env.`);
     return value;
   };
-  return { username: pick('USER', 'QA_USER'), password: pick('PASSWORD', 'QA_USER_PASSWORD') };
+  return { username: pick('USER'), password: pick('PASSWORD') };
 }
 
 export function requireEnv(name: string): string {

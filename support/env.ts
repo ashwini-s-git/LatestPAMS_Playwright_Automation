@@ -1,28 +1,20 @@
 // support/env.ts
-// Loads per-application environment config. Import this before reading process.env.
-// Select with APP=<project> (default occ) and ENV=qa|uat (default qa).
-// Precedence: real process env (CI/Azure, shell BASE_URL override) > config/environments/<APP>/<ENV>.env > .env
-// (the app env file outranks .env so a stray BASE_URL in .env cannot point one app at another's URL).
-import path from 'path';
-import fs from 'fs';
+// Loads environment config. Import this before reading process.env.
+// Select ENV=qa|uat (default qa).
+// Precedence: real process env (CI/Azure, shell BASE_URL override) > .env.
 import dotenv from 'dotenv';
-import { DEFAULT_APP, getProject, parseEnv } from '../config/projects';
 
-export const APP_NAME = (process.env.APP ?? DEFAULT_APP).toLowerCase();
-export const ENV_NAME = parseEnv(process.env.ENV ?? 'qa');
-export const PROJECT = getProject(APP_NAME);
+export const SUPPORTED_ENVS = ['qa', 'uat'] as const;
+export type EnvName = (typeof SUPPORTED_ENVS)[number];
 
-const root = path.resolve(__dirname, '..');
-const envFile = path.join(root, PROJECT.envDir, `${ENV_NAME}.env`);
-
-if (!fs.existsSync(envFile)) {
-  throw new Error(`No config for APP "${APP_NAME}" / ENV "${ENV_NAME}": ${envFile} not found.`);
+export function parseEnv(env: string): EnvName {
+  const value = env.toLowerCase();
+  if (!(SUPPORTED_ENVS as readonly string[]).includes(value)) {
+    throw new Error(`Unsupported ENV "${env}". Supported: ${SUPPORTED_ENVS.join(', ')}.`);
+  }
+  return value as EnvName;
 }
 
-// dotenv never overrides existing vars, so load highest precedence first.
-dotenv.config({ path: envFile, quiet: true });
-dotenv.config({ path: path.join(root, '.env'), quiet: true });
-
-process.env.APP = APP_NAME;
+dotenv.config({ quiet: true });
+export const ENV_NAME = parseEnv(process.env.ENV ?? 'qa');
 process.env.ENV = ENV_NAME;
-process.env.PROJECT_NAME = PROJECT.name;
