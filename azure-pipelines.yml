@@ -15,7 +15,7 @@ parameters:
     displayName: Environment
     type: string
     default: qa
-    values: [qa, uat]
+    values: [dev, qa, uat]
 
 pool:
   vmImage: ubuntu-latest
@@ -48,6 +48,8 @@ steps:
       CI: 'true'
       HEADLESS: 'true'
       ENV: ${{ parameters.environment }}
+      TEST_DEV_USER: $(TEST_DEV_USER)
+      TEST_DEV_PASSWORD: $(TEST_DEV_PASSWORD)
       TEST_QA_USER: $(TEST_QA_USER)
       TEST_QA_PASSWORD: $(TEST_QA_PASSWORD)
       TEST_UAT_USER: $(TEST_UAT_USER)

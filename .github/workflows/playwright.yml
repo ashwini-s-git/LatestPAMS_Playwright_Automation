@@ -1,0 +1,73 @@
+name: Playwright CI
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: Test suite to run
+        type: choice
+        options:
+          - smoke
+          - regression
+          - all
+        default: smoke
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  typecheck:
+    name: Type check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+
+  playwright:
+    name: Playwright tests
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    needs: typecheck
+    env:
+      CI: 'true'
+      HEADLESS: 'true'
+      ENV: dev
+      TEST_DEV_USER: ${{ secrets.TEST_DEV_USER }}
+      TEST_DEV_PASSWORD: ${{ secrets.TEST_DEV_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Run selected suite
+        shell: bash
+        env:
+          SUITE: ${{ inputs.suite }}
+        run: |
+          case "$SUITE" in
+            smoke) npx playwright test --grep @smoke ;;
+            regression) npx playwright test --grep @regression ;;
+            all) npx playwright test ;;
+            *) echo "Unsupported suite: $SUITE" >&2; exit 1 ;;
+          esac
+      - name: Upload Playwright reports and evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-dev-reports
+          if-no-files-found: warn
+          path: |
+            playwright-report/dev/
+            test-results/dev/

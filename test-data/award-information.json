@@ -1,0 +1,79 @@
+{
+  "oasisAwardTitle": "Pediatric Differentiated Service Delivery — Cameroon",
+
+  "existingAwards": {
+    "activeTestAward": "TODO: replace with the title of an Active test award in the target environment",
+    "activeAwardWithoutGuinea": "TODO: replace with the title of a designated Active award that does not include Guinea",
+    "activeNonDraftAward": "TODO: replace with the title of an existing non-draft test award",
+    "firstTestAward": "TODO: replace with award A title for the Fixed Deliverables scope test",
+    "secondTestAward": "TODO: replace with award B title for the Fixed Deliverables scope test",
+    "multiYearActiveAward": "TODO: replace with the title of an Active multi-year (Is multi-year: Yes, 2 years) award"
+  },
+
+  "funderInformation": {
+    "primeFunderName": "UNICEF",
+    "subRecipientYes": "Yes",
+    "subRecipientNo": "No"
+  },
+
+  "awardDetails": {
+    "awardTypeOptions": {
+      "costReimbursable": "Cost-Reimbursable",
+      "firmFixedPrice": "Firm Fixed Price",
+      "hybridCrFfp": "Hybrid: CR / FFP"
+    },
+    "postDraftEditable": {
+      "nickName": "QA Active Award",
+      "country": "Guinea",
+      "region": "West & Central Africa",
+      "useEgpafTemplate": "No"
+    },
+    "multiYear": {
+      "years": "3"
+    }
+  },
+
+  "financialPreferences": {
+    "paymentType": "Advance Payment",
+    "indirectCostRate": "Full NICRA",
+    "customICRRate": "Custom ICR",
+    "customICRDescription": "Apply the approved custom rate to eligible direct costs",
+    "currency": "EUR",
+    "budgetFlexibility": "25%",
+    "useEgpafTemplate": "Yes"
+  },
+
+  "funderContact": {
+    "name": "QA Funder Contact",
+    "title": "Program Officer",
+    "email": "qa.funder.contact@example.org",
+    "role": "Programmatic"
+  },
+
+  "technicalAreas": {
+    "first": "Pediatric Treatment",
+    "second": "HIV Treatment",
+    "forIsolationTest": "Laboratory Systems"
+  },
+
+  "draftData": {
+    "programmaticNickName": "QA Programmatic Draft",
+    "programmaticNarrative": "Pediatric treatment optimization in Guinea and Togo.",
+    "multiSectionNickName": "QA Multi-Section Draft",
+    "multiSectionNarrative": "QA draft narrative",
+    "approvalNickName": "QA Approval Draft",
+    "discardNickName": "QA Discard Draft"
+  },
+
+  "fixedDeliverables": {
+    "scopeTestDeliverableTitle": "QA Scope Check A",
+    "deliverableType": "TODO: select any deliverable type available in the target environment",
+    "awardYear": "2",
+    "dueDateOffsetDays": 45,
+    "egpafPoc": "TODO: select any name from the EGPAF POC list in the target environment",
+    "sourceType": "From Award/Amendment",
+    "sourceReference": "Original Award",
+    "guidanceText": "Every non-PBF deliverable owed under this award — reports, plans, and other funder-required submissions — with due dates, statuses, and document tracking. Performance Based Financing indicators are tracked separately on the PBF Health Outcomes tab.",
+    "belowGridNote": "Deliverable IDs are 3-digit, sequential and system-generated"
+  }
+}

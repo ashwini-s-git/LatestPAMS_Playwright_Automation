@@ -9,5 +9,5 @@
     "types": ["node"],
     "noEmit": true
   },
-  "include": ["tests", "pages", "fixtures", "support", "config", "playwright.config.ts"]
+  "include": ["tests", "pages", "fixtures", "support", "config", "utils", "playwright.config.ts"]
 }

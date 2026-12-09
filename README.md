@@ -10,7 +10,7 @@ copy .env.example .env      # then set BASE_URL and test credentials (never comm
 ```
 
 ## Configuration
-- `ENV=qa|uat` selects the environment (default `qa`).
+- `ENV=dev|qa|uat` selects the environment (default `qa`).
 - `BASE_URL` and `ALLOWED_HOSTS` are configured in `.env`.
 - Precedence: process env / Azure variables (including a shell `BASE_URL` override) > `.env`.
 - Credentials use `TEST_<ENV>_USER` and `TEST_<ENV>_PASSWORD`.
@@ -25,6 +25,7 @@ copy .env.example .env      # then set BASE_URL and test credentials (never comm
 | Smoke / regression | `npm run test:smoke` / `npm run test:regression` |
 | Chromium only | `npm run test:chromium` |
 | Headed | `npm run test:headed` |
+| Development environment | `$env:ENV="dev"; npm test` |
 | UAT environment | `$env:ENV="uat"; npm test` |
 | Discover only | `npm run test:list` |
 | Type check | `npm run typecheck` |
@@ -47,5 +48,11 @@ Only Chromium is enabled. To add Firefox or WebKit, install it (`npx playwright 
 
 Create a **Variable Group** named `playwright-secrets` in Azure Pipelines > Library. For the app/environment you run, add secret variables using the framework naming convention:
 
+- `TEST_DEV_USER` / `TEST_DEV_PASSWORD`
 - `TEST_QA_USER` / `TEST_QA_PASSWORD`
 - `TEST_UAT_USER` / `TEST_UAT_PASSWORD`
+
+## GitHub Actions
+`.github/workflows/playwright.yml` runs the TypeScript type check on pushes and pull requests. To run browser tests, use **Actions > Playwright CI > Run workflow** and select a suite; the workflow currently targets `dev`, whose checked-in URL configuration is valid. Configure `TEST_DEV_USER` and `TEST_DEV_PASSWORD` as repository or environment secrets. QA and UAT are not offered until their placeholder URLs and host allowlists in `config/environments/PAMS/` are replaced with approved non-production values. The workflow uploads the Playwright report and test artifacts.
+
+This workflow validates the automation project and does not deploy the PAMS application.

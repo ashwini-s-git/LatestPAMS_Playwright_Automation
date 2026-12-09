@@ -27,19 +27,30 @@ export function requireEnv(name: string): string {
 }
 
 export function assertSafeTarget(rawUrl: string | undefined, label = 'BASE_URL'): string {
-  if (!rawUrl) {
+  const urlText = rawUrl?.trim();
+  if (!urlText) {
     throw new Error(`${label} is not set. Copy .env.example to .env and set a NON-production URL.`);
   }
   let host: string;
+  let normalizedUrl: string;
   try {
-    host = new URL(rawUrl).hostname.toLowerCase();
+    // Allow common host-only values (for example, localhost:3000) by assuming HTTP.
+    // Keep explicit schemes intact so unsupported protocols are still rejected.
+    const hasScheme = /^[a-z][a-z\d+.-]*:/i.test(urlText);
+    const candidate = hasScheme ? urlText : `http://${urlText}`;
+    const parsed = new URL(candidate);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+      throw new Error('Unsupported protocol');
+    }
+    host = parsed.hostname.toLowerCase().replace(/\.$/, '');
+    normalizedUrl = parsed.toString();
   } catch {
     throw new Error(`${label} is not a valid URL.`);
   }
   const allowed = (process.env.ALLOWED_HOSTS ?? '')
     .split(',')
-    .map((h) => h.trim().toLowerCase())
-    .filter(Boolean);
+    .map((entry) => normalizeHost(entry))
+    .filter((entry): entry is string => !!entry);
   const isLocal = LOCAL_HOSTS.has(host) || host.endsWith('.localhost');
   if (!isLocal && !allowed.includes(host)) {
     throw new Error(
@@ -47,7 +58,19 @@ export function assertSafeTarget(rawUrl: string | undefined, label = 'BASE_URL')
         `Treated as production. Confirm it is a non-production environment first.`,
     );
   }
-  return rawUrl;
+  return normalizedUrl;
+}
+
+function normalizeHost(entry: string): string | undefined {
+  const value = entry.trim();
+  if (!value) return undefined;
+
+  try {
+    const url = new URL(value.includes('://') ? value : `http://${value}`);
+    return url.hostname.toLowerCase().replace(/\.$/, '');
+  } catch {
+    return undefined;
+  }
 }
 
 /** Masks a secret for logs/reports. */

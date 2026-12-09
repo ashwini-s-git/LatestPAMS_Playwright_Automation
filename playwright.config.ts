@@ -35,7 +35,16 @@ export default defineConfig({
     navigationTimeout: 15_000,
   },
   projects: [
-    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+    // Auth setup runs first; saves storageState to playwright/.auth/user.json
+    { name: 'setup', testMatch: '**/auth.setup.ts' },
+    {
+      name: 'chromium',
+      use: {
+        ...devices['Desktop Chrome'],
+        storageState: 'playwright/.auth/user.json',
+      },
+      dependencies: ['setup'],
+    },
     // firefox excluded: firefox.exe fails to launch on this machine (side-by-side error); re-add with: { name: 'firefox', use: { ...devices['Desktop Firefox'] } }
     // webkit intentionally excluded (browser not installed); re-add with: { name: 'webkit', use: { ...devices['Desktop Safari'] } }
   ],
