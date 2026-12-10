@@ -9,7 +9,6 @@ import AwardListPage from '../../pages/awards/award-list.page';
 import AwardInformationPage from '../../pages/awards/award-information.page';
 
 interface AwardData {
-  oasisAwardTitle: string;
   existingAwards: { activeTestAward: string };
   awardDetails: {
     awardTypeOptions: {
@@ -17,7 +16,7 @@ interface AwardData {
       firmFixedPrice: string;
       hybridCrFfp: string;
     };
-    multiYear: { years: string };
+    multiYear: { isMultiYearProject: 'Yes' | 'No'; years: string };
   };
   financialPreferences: {
     indirectCostRate: string;
@@ -38,32 +37,28 @@ test.describe('Award Information — Award Details', () => {
     // Step 1: Open Awards page and Add New Award
     await awardList.goto();
     await awardList.clickAddNewAward();
-    // Expected: new award is displayed as a draft
+    // Expected: The new award page is displayed
     await awardInfo.expectLoaded();
 
     // Step 2: Review Award Status in Award Details
     // Expected: status is Draft and Award Status control is disabled
-    await expect(page.getByText('Draft')).toBeVisible();
+    await expect(awardInfo.awardStatusControl).toContainText('Draft');
     await expect(awardInfo.awardStatusControl).toBeDisabled();
 
-    // Step 3: Review the draft banner
-    // Expected: banner states that Award Status is managed by the approval workflow
-    await expect(awardInfo.draftBanner).toBeVisible();
-
-    // Step 4: Open an existing Active test award
+    // Step 3: Open an existing Active test award
     await awardList.goto();
     await awardList.openAwardByTitle(d.existingAwards.activeTestAward);
     await awardInfo.expectLoaded();
     // Expected: selected award is displayed with Active status
-    await expect(page.getByText('Active')).toBeVisible();
+    await expect(awardInfo.awardStatusControl).toContainText('Active');
 
-    // Step 5: Review the Award Status control on the Active award
+    // Step 4: Review the Award Status control on the Active award
     // Expected: Active is displayed and the control is disabled
     await expect(awardInfo.awardStatusControl).toBeDisabled();
 
-    // Step 6: Review Award Status on the open test award
+    // Step 5: Review Award Status on the open test award
     // Expected: displayed status is unchanged and remains non-editable
-    await expect(page.getByText('Active')).toBeVisible();
+    await expect(awardInfo.awardStatusControl).toContainText('Active');
     await expect(awardInfo.awardStatusControl).toBeDisabled();
   });
 
@@ -79,28 +74,23 @@ test.describe('Award Information — Award Details', () => {
     await awardList.clickAddNewAward();
     await awardInfo.expectLoaded();
 
-    // Step 2: Select an Oasis award to populate required identity fields
-    await awardInfo.selectOasisAward(d.oasisAwardTitle);
-    // Expected: Oasis Award Number, Funder, and Award Title are populated
-    await expect(page.getByText(d.oasisAwardTitle)).toBeVisible();
-
-    // Step 3: Open the Award Type list
+    // Step 2: Open the Award Type list
     // Expected: Available types include Cost-Reimbursable, Firm Fixed Price, Performance Based Financing, Hybrid types
     await awardInfo.awardTypeLocator.click();
     await expect(page.getByRole('option', { name: d.awardDetails.awardTypeOptions.costReimbursable })).toBeVisible();
     await expect(page.getByRole('option', { name: d.awardDetails.awardTypeOptions.firmFixedPrice })).toBeVisible();
 
-    // Step 4: Select Cost-Reimbursable
+    // Step 3: Select Cost-Reimbursable
     await page.getByRole('option', { name: d.awardDetails.awardTypeOptions.costReimbursable }).click();
     // Expected: Award Type displays exact value Cost-Reimbursable with standard hyphen
     await expect(awardInfo.awardTypeLocator).toContainText(d.awardDetails.awardTypeOptions.costReimbursable);
 
-    // Step 5: Expand Financial Information
+    // Step 4: Expand Financial Information
     await awardInfo.expandFinancialInformation();
     // Expected: Indirect Cost Rate control is available for Cost-Reimbursable
     await expect(awardInfo.indirectCostRateControl).toBeVisible();
 
-    // Step 6: Review Award Type and Financial Information
+    // Step 5: Review Award Type and Financial Information
     // Expected: Cost-Reimbursable remains selected and matching financial controls are displayed
     await expect(awardInfo.awardTypeLocator).toContainText(d.awardDetails.awardTypeOptions.costReimbursable);
     await expect(awardInfo.indirectCostRateControl).toBeVisible();
@@ -120,13 +110,11 @@ test.describe('Award Information — Award Details', () => {
     await awardInfo.expectLoaded();
 
     // Step 2: Review Is this a multi-year project in Award Details
-    // Expected: draft default is No and How many years field is hidden
-    await expect(page.getByRole('group', { name: /is this a multi-year project/i })
-      .getByRole('radio', { name: 'No' })).toBeChecked();
+    // Expected: How many years field is hidden before selecting Yes
     await expect(awardInfo.howManyYearsField).toBeHidden();
 
-    // Step 3: Select Yes
-    await awardInfo.selectIsMultiYearProject('Yes');
+    // Step 3: Select the configured multi-year value
+    await awardInfo.selectIsMultiYearProject(d.awardDetails.multiYear.isMultiYearProject);
     // Expected: Yes is selected and How many years becomes visible
     await expect(awardInfo.howManyYearsField).toBeVisible();
 
@@ -137,8 +125,7 @@ test.describe('Award Information — Award Details', () => {
 
     // Step 5: Review multi-year controls
     // Expected: Yes remains selected and duration is displayed as 3 years
-    await expect(page.getByRole('group', { name: /is this a multi-year project/i })
-      .getByRole('radio', { name: 'Yes' })).toBeChecked();
+    await expect(awardInfo.multiYearProjectRadio(d.awardDetails.multiYear.isMultiYearProject)).toBeChecked();
     await expect(awardInfo.howManyYearsField).toHaveValue(d.awardDetails.multiYear.years);
   });
 

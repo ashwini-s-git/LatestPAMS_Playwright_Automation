@@ -7,7 +7,7 @@
 
 ## 1. Project Objective
 
-Automate end-to-end regression and smoke tests for the **PAMS** (Property/Asset Management System) web application using the existing Playwright + TypeScript framework.
+Automate end-to-end regression and smoke tests for the **PAMS** (Property/Award Management System) web application using the existing Playwright + TypeScript framework.
 
 The framework is a **Generic Core** reusable skeleton. Tests, page objects, and test data are layered on top of the core. Never replace or rewrite the core; extend it.
 

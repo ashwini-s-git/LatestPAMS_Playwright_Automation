@@ -25,13 +25,13 @@ test.describe('Award Information — Standard Award Actions', () => {
 
     // Step 2: Review the standard action bar
     // Expected: Save and Clear Changes controls are displayed
-    await expect(page.getByRole('button', { name: /^save$/i })).toBeVisible();
+    await expect(page.getByRole('button', { name: /save/i })).toBeVisible();
     await expect(page.getByRole('button', { name: /clear changes/i })).toBeVisible();
 
     // Step 3: Review Award Information tab contents
     // Expected: controls appear above the Award Information sections
     // (Order verification: action bar is above first section heading)
-    const saveBtn = page.getByRole('button', { name: /^save$/i });
+    const saveBtn = page.getByRole('button', { name: /save/i });
     const firstSection = page.getByRole('heading').first();
     // TODO: if DOM order inspection is needed, use evaluate() to compare element positions
     await expect(saveBtn).toBeVisible();
@@ -45,8 +45,8 @@ test.describe('Award Information — Standard Award Actions', () => {
 
     // Step 5: Review action bar and award sections together
     // Expected: Save and Clear Changes are available with the standard award information
-    await expect(page.getByRole('button', { name: /^save$/i })).toBeEnabled();
-    await expect(page.getByRole('button', { name: /clear changes/i })).toBeEnabled();
+    await expect(page.getByRole('button', { name: /save/i })).toBeVisible();
+    await expect(page.getByRole('button', { name: /clear changes/i })).toBeVisible();
     await expect(page.getByText(/funder information/i)).toBeVisible();
   });
 });

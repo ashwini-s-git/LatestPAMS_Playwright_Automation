@@ -2,9 +2,9 @@
   "oasisAwardTitle": "Pediatric Differentiated Service Delivery — Cameroon",
 
   "existingAwards": {
-    "activeTestAward": "TODO: replace with the title of an Active test award in the target environment",
-    "activeAwardWithoutGuinea": "TODO: replace with the title of a designated Active award that does not include Guinea",
-    "activeNonDraftAward": "TODO: replace with the title of an existing non-draft test award",
+    "activeTestAward": "Hybrid CR FFP title",
+  "activeAwardWithoutGuinea": "Periodic HIV Integration",
+    "activeNonDraftAward": "Periodic HIV",
     "firstTestAward": "TODO: replace with award A title for the Fixed Deliverables scope test",
     "secondTestAward": "TODO: replace with award B title for the Fixed Deliverables scope test",
     "multiYearActiveAward": "TODO: replace with the title of an Active multi-year (Is multi-year: Yes, 2 years) award"

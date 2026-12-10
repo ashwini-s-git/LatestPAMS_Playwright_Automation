@@ -1,0 +1,91 @@
+{
+  "oasisAwardTitle": "QA award",
+  "existingAwards": {
+    "activeTestAward": "Periodic HIV",
+    "qaAward": "FFP QA Award",
+    "activeAwardWithoutGuinea": "Hybrid CR FFP Check BNS Agency",
+    "activeNonDraftAward": "Hybrid CR FFP Check BNS Agency",
+    "firstTestAward": "Periodic HIV",
+    "secondTestAward": "Hybrid CR FFP Check BNS Agency",
+    "multiYearActiveAward": "4 years"
+  },
+  "qaAwardRecord": {
+    "oasisAwardNumber": "54345",
+    "title": "QA award",
+    "nickname": "FFP QA Award",
+    "funder": "ASF (Association de Sante Familiale)",
+    "status": "Active",
+    "awardType": "Firm Fixed Price",
+    "projectStartDate": null,
+    "projectCloseDate": null,
+    "countries": [],
+    "regions": [],
+    "isMultiYearProject": "No",
+    "useEgpafFinancialReportingTemplate": "No",
+    "currency": "USD",
+    "budgetFlexibility": "10",
+    "budgetCeiling": "$40,000.00",
+    "currentObligation": "$0.00"
+  },
+  "funderInformation": {
+    "primeFunderName": "ASF (Association de Sante Familiale)",
+    "subRecipientYes": "Yes",
+    "subRecipientNo": "No"
+  },
+  "awardDetails": {
+    "awardTypeOptions": {
+      "costReimbursable": "Cost-Reimbursable",
+      "firmFixedPrice": "Firm Fixed Price",
+      "hybridCrFfp": "Hybrid: CR / FFP"
+    },
+    "postDraftEditable": {
+      "nickName": "DEV Sample Active Award",
+      "country": "Guinea",
+      "region": "West & Central Africa",
+      "useEgpafTemplate": "No"
+    },
+    "multiYear": {
+      "isMultiYearProject": "Yes",
+      "years": "3"
+    }
+  },
+  "financialPreferences": {
+    "paymentType": "Advance Payment",
+    "indirectCostRate": "Full NICRA",
+    "customICRRate": "Custom ICR",
+    "customICRDescription": "Sample approved custom rate for eligible direct costs.",
+    "currency": "EUR",
+    "budgetFlexibility": "25%",
+    "useEgpafTemplate": "Yes"
+  },
+  "funderContact": {
+    "name": "DEV Sample Funder Contact",
+    "title": "Program Officer",
+    "email": "dev.sample.contact@example.org",
+    "role": "Programmatic"
+  },
+  "technicalAreas": {
+    "first": "Pediatric Treatment",
+    "second": "HIV Treatment",
+    "forIsolationTest": "Laboratory Systems"
+  },
+  "draftData": {
+    "programmaticNickName": "DEV Sample Programmatic Draft",
+    "programmaticNarrative": "Sample pediatric treatment optimization activities in Guinea and Togo.",
+    "multiSectionNickName": "DEV Sample Multi-Section Draft",
+    "multiSectionNarrative": "Sample narrative for validating draft persistence across award sections.",
+    "approvalNickName": "DEV Sample Approval Draft",
+    "discardNickName": "DEV Sample Discard Draft"
+  },
+  "fixedDeliverables": {
+    "scopeTestDeliverableTitle": "DEV Sample Scope Check A",
+    "deliverableType": "TODO: select a deliverable type available in dev",
+    "awardYear": "2",
+    "dueDateOffsetDays": 45,
+    "egpafPoc": "TODO: select an EGPAF POC available in dev",
+    "sourceType": "From Award/Amendment",
+    "sourceReference": "Original Award",
+    "guidanceText": "Every non-PBF deliverable owed under this award — reports, plans, and other funder-required submissions — with due dates, statuses, and document tracking. Performance Based Financing indicators are tracked separately on the PBF Health Outcomes tab.",
+    "belowGridNote": "Deliverable IDs are 3-digit, sequential and system-generated"
+  }
+}

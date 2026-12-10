@@ -20,7 +20,7 @@ const explicitBaseUrl = process.env.BASE_URL;
 const explicitAllowedHosts = process.env.ALLOWED_HOSTS;
 
 dotenv.config({ quiet: true });
-export const ENV_NAME = parseEnv(process.env.ENV ?? 'qa');
+export const ENV_NAME = parseEnv(process.env.ENV ?? 'dev');
 process.env.ENV = ENV_NAME;
 
 const environmentFile = path.resolve(__dirname, '..', 'config', 'environments', 'PAMS', `${ENV_NAME}.env`);

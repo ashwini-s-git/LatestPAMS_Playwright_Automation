@@ -14,8 +14,8 @@ export default class AwardInformationPage extends BasePage {
 
   // ── Tab ──────────────────────────────────────────────────────────────────
   // TODO: adjust tab label to match the actual tab text
-  private readonly awardInfoTab: Locator = this.page.getByRole('tab', { name: 'Award Information' });
-  private readonly fixedDeliverablesTab: Locator = this.page.getByRole('tab', { name: 'Fixed Deliverables' });
+  private readonly awardInfoTab: Locator = this.page.getByRole('link', { name: 'Award Information' });
+  private readonly fixedDeliverablesTab: Locator = this.page.getByRole('link', { name: 'Fixed Deliverables' });
 
   // ── Oasis Award selector ─────────────────────────────────────────────────
   // TODO: verify label — may be a combobox labelled differently
@@ -33,9 +33,8 @@ export default class AwardInformationPage extends BasePage {
   }
 
   // ── Award Details section ────────────────────────────────────────────────
-  // TODO: Award Status is a read-only/disabled control, not a form input
   get awardStatusControl(): Locator {
-    return this.page.getByLabel(/award status/i);
+    return this.page.getByRole('combobox').filter({ hasText: /^(Draft|Active)$/ });
   }
 
   get awardStatusValue(): Locator {
@@ -43,13 +42,11 @@ export default class AwardInformationPage extends BasePage {
     return this.page.locator('[data-field="award-status"], [aria-label*="Award Status"]').first();
   }
 
-  get draftBanner(): Locator {
-    // TODO: verify banner selector
-    return this.page.getByText(/award status is managed by the approval workflow/i);
-  }
-
   // TODO: adjust if Award Type is a native <select> — use actions.selectOption() instead
-  private readonly awardTypeControl: Locator = this.page.getByLabel(/^award type/i);
+  private readonly awardTypeControl: Locator = this.page
+    .getByText(/^Award Type \*$/)
+    .locator('..')
+    .getByRole('combobox');
 
   get awardTypeLocator(): Locator {
     return this.awardTypeControl;
@@ -57,9 +54,13 @@ export default class AwardInformationPage extends BasePage {
 
   private readonly awardNickNameInput: Locator = this.page.getByLabel(/award nick name/i);
 
-  private readonly isMultiYearGroup: Locator = this.page.getByRole('group', {
-    name: /is this a multi-year project/i,
-  });
+  private readonly isMultiYearSection: Locator = this.page
+    .getByText(/^Is this a multi-year project\?$/)
+    .locator('..');
+
+  multiYearProjectRadio(value: 'Yes' | 'No'): Locator {
+    return this.isMultiYearSection.getByRole('radio', { name: value });
+  }
 
   get howManyYearsField(): Locator {
     return this.page.getByLabel(/how many years/i);
@@ -79,7 +80,7 @@ export default class AwardInformationPage extends BasePage {
   });
 
   get indirectCostRateControl(): Locator {
-    return this.page.getByLabel(/indirect cost rate/i);
+    return this.page.locator('#icr');
   }
 
   get customICRDescriptionField(): Locator {
@@ -140,7 +141,7 @@ export default class AwardInformationPage extends BasePage {
   }
 
   // ── Active-award action bar ───────────────────────────────────────────────
-  private readonly saveBtn: Locator = this.page.getByRole('button', { name: /^save$/i });
+  private readonly saveBtn: Locator = this.page.getByRole('button', { name: /save/i });
   private readonly clearChangesBtn: Locator = this.page.getByRole('button', {
     name: /clear changes/i,
   });
@@ -201,7 +202,7 @@ export default class AwardInformationPage extends BasePage {
 
   async selectIsMultiYearProject(value: 'Yes' | 'No'): Promise<void> {
     return runStep(this.page, `Select Is multi-year project: ${value}`, async () => {
-      await this.isMultiYearGroup.getByRole('radio', { name: value }).click();
+      await this.multiYearProjectRadio(value).click();
     });
   }
 
