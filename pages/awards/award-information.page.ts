@@ -19,7 +19,7 @@ export default class AwardInformationPage extends BasePage {
 
   // ── Oasis Award selector ─────────────────────────────────────────────────
   // TODO: verify label — may be a combobox labelled differently
-  private readonly oasisAwardInput: Locator = this.page.getByLabel(/oasis award/i);
+  private readonly awardTitleInput: Locator = this.page.getByLabel(/award title/i);
 
   // ── Funder Information section ───────────────────────────────────────────
   // TODO: adjust selector if the section uses a different role/label
@@ -84,8 +84,9 @@ export default class AwardInformationPage extends BasePage {
   }
 
   get customICRDescriptionField(): Locator {
-    // TODO: verify label; visible only when Custom ICR is selected
-    return this.page.getByLabel(/custom icr description/i);
+    // Visible only when Custom ICR is selected. Label text in the live app is
+    // "Custom ICR (describe the rate and how it is applied)".
+    return this.page.getByRole('textbox', { name: /custom icr \(describe the rate/i });
   }
 
   get workOrdersTable(): Locator {
@@ -161,10 +162,7 @@ export default class AwardInformationPage extends BasePage {
 
   async selectOasisAward(title: string): Promise<void> {
     return runStep(this.page, `Select Oasis Award: ${title}`, async () => {
-      await this.oasisAwardInput.click();
-      // Type a partial title to trigger the search, then click the matching option
-      await this.oasisAwardInput.fill(title.slice(0, 25));
-      await this.page.getByRole('option', { name: new RegExp(title.slice(0, 20), 'i') }).click();
+      await this.awardTitleInput.fill(title);
     });
   }
 
@@ -192,7 +190,7 @@ export default class AwardInformationPage extends BasePage {
   async selectAwardType(type: string): Promise<void> {
     return runStep(this.page, `Select Award Type: ${type}`, async () => {
       await this.awardTypeControl.click();
-      await this.page.getByRole('option', { name: type }).click();
+      await this.page.getByRole('option', { name: type, exact: true }).click();
     });
   }
 
