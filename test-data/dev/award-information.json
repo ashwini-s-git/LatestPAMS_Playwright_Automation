@@ -1,12 +1,13 @@
 {
   "oasisAwardTitle": "QA award",
+  "oasisAwardNumber": "54345",
   "existingAwards": {
     "activeTestAward": "Periodic HIV",
     "qaAward": "FFP QA Award",
-    "activeAwardWithoutGuinea": "Hybrid CR FFP Check BNS Agency",
-    "activeNonDraftAward": "Hybrid CR FFP Check BNS Agency",
+    "activeAwardWithoutGuinea": "Hybrid CR FFP Check",
+    "activeNonDraftAward": "Hybrid CR FFP Check",
     "firstTestAward": "Periodic HIV",
-    "secondTestAward": "Hybrid CR FFP Check BNS Agency",
+    "secondTestAward": "Hybrid CR FFP Check",
     "multiYearActiveAward": "4 years"
   },
   "qaAwardRecord": {
@@ -16,8 +17,9 @@
     "funder": "ASF (Association de Sante Familiale)",
     "status": "Active",
     "awardType": "Firm Fixed Price",
-    "projectStartDate": null,
-    "projectCloseDate": null,
+    "indirectCostRate": "No ICR",
+    "projectStartDate": "2024-01-01",
+    "projectCloseDate": "2026-12-31",
     "countries": [],
     "regions": [],
     "isMultiYearProject": "No",
@@ -37,6 +39,10 @@
       "costReimbursable": "Cost-Reimbursable",
       "firmFixedPrice": "Firm Fixed Price",
       "hybridCrFfp": "Hybrid: CR / FFP"
+    },
+    "submissionDates": {
+      "projectStart": "Jan 01, 2024",
+      "projectClose": "Dec 31, 2026"
     },
     "postDraftEditable": {
       "nickName": "DEV Sample Active Award",

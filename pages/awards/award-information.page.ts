@@ -22,14 +22,13 @@ export default class AwardInformationPage extends BasePage {
   private readonly awardTitleInput: Locator = this.page.getByLabel(/award title/i);
 
   // ── Funder Information section ───────────────────────────────────────────
-  // TODO: adjust selector if the section uses a different role/label
-  private readonly funderInfoGroup: Locator = this.page.getByRole('group', {
-    name: /funder information/i,
+  // Scoped to the div that holds the EGPAF sub-recipient question (unique to this section).
+  private readonly funderInfoGroup: Locator = this.page.locator('div').filter({
+    has: this.page.getByText('Is EGPAF a sub to another organization?'),
   });
 
   get primeFunderField(): Locator {
-    // TODO: verify whether Prime Funder is a combobox or plain input
-    return this.page.getByLabel(/prime funder/i);
+    return this.page.locator('#funder');
   }
 
   // ── Award Details section ────────────────────────────────────────────────
@@ -42,11 +41,7 @@ export default class AwardInformationPage extends BasePage {
     return this.page.locator('[data-field="award-status"], [aria-label*="Award Status"]').first();
   }
 
-  // TODO: adjust if Award Type is a native <select> — use actions.selectOption() instead
-  private readonly awardTypeControl: Locator = this.page
-    .getByText(/^Award Type \*$/)
-    .locator('..')
-    .getByRole('combobox');
+  private readonly awardTypeControl: Locator = this.page.locator('#atype');
 
   get awardTypeLocator(): Locator {
     return this.awardTypeControl;
@@ -69,18 +64,31 @@ export default class AwardInformationPage extends BasePage {
   private readonly countriesSelector: Locator = this.page.getByLabel(/countries/i);
   private readonly regionsSelector: Locator = this.page.getByLabel(/regions/i);
 
-  private readonly useEgpafTemplateGroup: Locator = this.page.getByRole('group', {
-    name: /use egpaf financial reporting template/i,
-  });
-
   // ── Financial Information section (expandable) ───────────────────────────
-  // TODO: accordion trigger may be a button or a heading with a toggle
   private readonly financialInfoTrigger: Locator = this.page.getByRole('button', {
     name: /financial information/i,
   });
 
+  // Financial Information comboboxes have div labels, not <label> elements.
+  // Use CSS :has() with Playwright's :text() to scope each dropdown to its label sibling.
+  get paymentTypeControl(): Locator {
+    return this.page.locator('div:has(> :text("Payment Type")) kendo-dropdownlist');
+  }
+
   get indirectCostRateControl(): Locator {
     return this.page.locator('#icr');
+  }
+
+  get useEgpafTemplateControl(): Locator {
+    return this.page.locator('div:has(> :text("Use EGPAF Financial Reporting Template")) kendo-dropdownlist');
+  }
+
+  get currencyControl(): Locator {
+    return this.page.locator('div:has(> :text("Currency")) kendo-dropdownlist');
+  }
+
+  get budgetFlexibilityControl(): Locator {
+    return this.page.locator('div:has(> :text("Budget Flexibility")) kendo-dropdownlist');
   }
 
   get customICRDescriptionField(): Locator {
@@ -133,8 +141,13 @@ export default class AwardInformationPage extends BasePage {
   });
 
   get draftSavedConfirmation(): Locator {
-    // TODO: verify toast/alert text
-    return this.page.getByText(/draft saved/i);
+    return this.page.getByText(/award draft saved successfully/i);
+  }
+
+  async dismissSaveDraftConfirmation(): Promise<void> {
+    return runStep(this.page, 'Dismiss save draft confirmation', async () => {
+      await this.page.getByRole('dialog').getByRole('button', { name: /^ok$/i }).click();
+    });
   }
 
   get submissionConfirmation(): Locator {
@@ -166,6 +179,31 @@ export default class AwardInformationPage extends BasePage {
     });
   }
 
+  async setOasisAwardNumber(number: string): Promise<void> {
+    await actions.fill(
+      this.page,
+      this.page.getByLabel(/oasis award number/i),
+      number,
+      'Oasis Award Number',
+    );
+  }
+
+  async setProjectStartDate(date: string): Promise<void> {
+    return runStep(this.page, `Set Project Start Date: ${date}`, async () => {
+      const field = this.page.getByLabel(/project start date/i);
+      await field.fill(date);
+      await field.press('Tab');
+    });
+  }
+
+  async setProjectCloseDate(date: string): Promise<void> {
+    return runStep(this.page, `Set Project Close Date: ${date}`, async () => {
+      const field = this.page.getByLabel(/project close date/i);
+      await field.fill(date);
+      await field.press('Tab');
+    });
+  }
+
   // =========================================================================
   // Funder Information
   // =========================================================================
@@ -180,6 +218,9 @@ export default class AwardInformationPage extends BasePage {
     return runStep(this.page, `Select Prime Funder: ${funder}`, async () => {
       await this.primeFunderField.click();
       await this.page.getByRole('option', { name: funder }).click();
+      // Funder selection triggers an Oasis API call that disables the action bar.
+      // Wait for Save Draft to re-enable, confirming the form has settled.
+      await assertions.enabled(this.page, this.saveDraftBtn, 'Save Draft', 30000);
     });
   }
 
@@ -224,7 +265,8 @@ export default class AwardInformationPage extends BasePage {
 
   async selectUseEgpafTemplate(value: 'Yes' | 'No'): Promise<void> {
     return runStep(this.page, `Select Use EGPAF Template: ${value}`, async () => {
-      await this.useEgpafTemplateGroup.getByRole('radio', { name: value }).click();
+      await this.useEgpafTemplateControl.click();
+      await this.page.getByRole('option', { name: value }).click();
     });
   }
 
@@ -244,7 +286,7 @@ export default class AwardInformationPage extends BasePage {
 
   async selectPaymentType(type: string): Promise<void> {
     return runStep(this.page, `Select Payment Type: ${type}`, async () => {
-      await this.page.getByLabel(/payment type/i).click();
+      await this.paymentTypeControl.click();
       await this.page.getByRole('option', { name: type }).click();
     });
   }
@@ -262,22 +304,23 @@ export default class AwardInformationPage extends BasePage {
 
   async selectCurrency(currency: string): Promise<void> {
     return runStep(this.page, `Select Currency: ${currency}`, async () => {
-      await this.page.getByLabel(/currency/i).click();
+      await this.currencyControl.click();
       await this.page.getByRole('option', { name: currency }).click();
     });
   }
 
   async selectBudgetFlexibility(value: string): Promise<void> {
     return runStep(this.page, `Select Budget Flexibility: ${value}`, async () => {
-      await this.page.getByLabel(/budget flexibility/i).click();
+      await this.budgetFlexibilityControl.click();
       await this.page.getByRole('option', { name: value }).click();
     });
   }
 
   async selectUseEgpafTemplateInFinancial(value: 'Yes' | 'No'): Promise<void> {
     return runStep(this.page, `Select Use EGPAF Template (financial): ${value}`, async () => {
-      // TODO: verify whether this control is in Financial Information or Award Details
-      await this.useEgpafTemplateGroup.getByRole('radio', { name: value }).click();
+      // Control is a Kendo combobox in the Financial Information section, not a radio group.
+      await this.useEgpafTemplateControl.click();
+      await this.page.getByRole('option', { name: value }).click();
     });
   }
 
@@ -398,7 +441,7 @@ export default class AwardInformationPage extends BasePage {
       // TODO: verify dialog confirm button label
       await this.page
         .getByRole('dialog')
-        .getByRole('button', { name: /confirm|yes|submit/i })
+        .getByRole('button', { name: /confirm|yes|submit|ok/i })
         .click();
     });
   }

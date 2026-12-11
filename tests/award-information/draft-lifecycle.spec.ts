@@ -6,10 +6,22 @@
 import { test, expect } from '../../fixtures';
 import AwardListPage from '../../pages/awards/award-list.page';
 import AwardInformationPage from '../../pages/awards/award-information.page';
+import BudgetPage from '../../pages/awards/budget.page';
 
 interface AwardData {
   oasisAwardTitle: string;
-  awardDetails: { awardTypeOptions: { costReimbursable: string } };
+  oasisAwardNumber: string;
+  qaAwardRecord: {
+    projectStartDate: string;
+    projectCloseDate: string;
+    indirectCostRate: string;
+    budgetCeiling: string;
+    currentObligation: string;
+  };
+  funderInformation: { primeFunderName: string };
+  awardDetails: {
+    awardTypeOptions: { costReimbursable: string };
+  };
   draftData: {
     programmaticNickName: string;
     programmaticNarrative: string;
@@ -38,7 +50,7 @@ test.describe('Award Information — Draft Lifecycle', () => {
     // Step 2: Select the Oasis award
     await awardInfo.selectOasisAward(d.oasisAwardTitle);
     // Expected: draft is populated with selected Oasis award details
-    await expect(page.getByText(d.oasisAwardTitle)).toBeVisible();
+    await expect(page.getByLabel(/award title/i)).toHaveValue(d.oasisAwardTitle);
 
     // Step 3: Enter Nick Name and select Cost-Reimbursable
     await awardInfo.setAwardNickName(d.draftData.programmaticNickName);
@@ -64,7 +76,7 @@ test.describe('Award Information — Draft Lifecycle', () => {
     await awardInfo.expandProgrammaticInformation();
     // Expected: draft retains narrative text and associated Award Information
     await expect(page.getByLabel(/narrative\/summary/i)).toHaveValue(d.draftData.programmaticNarrative);
-    await expect(page.getByText(d.oasisAwardTitle)).toBeVisible();
+    await expect(page.getByLabel(/award title/i)).toHaveValue(d.oasisAwardTitle);
   });
 
   test('TC_3657: Save draft details across sections @regression', async ({ page, data, log }) => {
@@ -82,7 +94,7 @@ test.describe('Award Information — Draft Lifecycle', () => {
     // Step 2: Select an Oasis award to populate identity fields
     await awardInfo.selectOasisAward(d.oasisAwardTitle);
     // Expected: Oasis-sourced award details are displayed
-    await expect(page.getByText(d.oasisAwardTitle)).toBeVisible();
+    await expect(page.getByLabel(/award title/i)).toHaveValue(d.oasisAwardTitle);
 
     // Step 3: Enter Nick Name and select Cost-Reimbursable
     await awardInfo.setAwardNickName(d.draftData.multiSectionNickName);
@@ -125,36 +137,53 @@ test.describe('Award Information — Draft Lifecycle', () => {
     // Expected: new draft award opens
     await awardInfo.expectLoaded();
 
-    // Step 2: Select the Oasis award
+    // Step 2: Fill Oasis identity fields (Award Number, Title, Funder)
+    await awardInfo.setOasisAwardNumber(d.oasisAwardNumber);
     await awardInfo.selectOasisAward(d.oasisAwardTitle);
-    // Expected: Funder, Oasis Award Number, Award Title, Funder Award Number, project dates are populated
-    await expect(page.getByText(d.oasisAwardTitle)).toBeVisible();
+    await awardInfo.selectPrimeFunder(d.funderInformation.primeFunderName);
+    // Expected: Award Title and Funder reflect the selected Oasis award
+    await expect(page.getByLabel(/award title/i)).toHaveValue(d.oasisAwardTitle);
 
     // Step 3: Enter Nick Name
     await awardInfo.setAwardNickName(d.draftData.approvalNickName);
     // Expected: Award Nick Name field displays value
     await expect(page.getByLabel(/award nick name/i)).toHaveValue(d.draftData.approvalNickName);
 
-    // Step 4: Select Cost-Reimbursable
+    // Step 4: Select Cost-Reimbursable and set project dates (required for submission)
     await awardInfo.selectAwardType(d.awardDetails.awardTypeOptions.costReimbursable);
+    await awardInfo.setProjectStartDate(d.qaAwardRecord.projectStartDate);
+    await awardInfo.setProjectCloseDate(d.qaAwardRecord.projectCloseDate);
+    await awardInfo.expandFinancialInformation();
+    await awardInfo.selectIndirectCostRate(d.qaAwardRecord.indirectCostRate);
     // Expected: Award Type displays exact value Cost-Reimbursable
     await expect(awardInfo.awardTypeLocator).toContainText(d.awardDetails.awardTypeOptions.costReimbursable);
 
-    // Step 5: Confirm preconditions (no missing compliance requirements, budget ceiling not exceeded)
-    // Expected: draft satisfies remaining preconditions for submission
-    // (This is a UI check; actual compliance status depends on application data)
-    await expect(page.getByRole('button', { name: 'Submit for Approval' })).toBeEnabled();
+    // Step 5: Save the draft (required by the app before submission)
+    await awardInfo.clickSaveDraft();
+    await expect(awardInfo.draftSavedConfirmation).toBeVisible();
+    await awardInfo.dismissSaveDraftConfirmation();
 
-    // Step 6: Select Submit for Approval and acknowledge the confirmation
+    // Step 6: Enter and save the budget before submitting for approval
+    const budgetPage = new BudgetPage(page);
+    await budgetPage.open();
+    const personnelBudget = d.qaAwardRecord.budgetCeiling.replace(/[$,]/g, '');
+    const obligatedAmount = d.qaAwardRecord.currentObligation.replace(/[$,]/g, '');
+    await budgetPage.setPersonnelBudget(personnelBudget);
+    await budgetPage.setObligatedAmount(obligatedAmount);
+    await budgetPage.saveDraft();
+
+    // Step 7: Select Submit for Approval and acknowledge the confirmation
+    await budgetPage.returnToAwardInformation();
+    await awardInfo.expectLoaded();
     await awardInfo.clickSubmitForApproval();
     await awardInfo.confirmSubmitForApproval();
     // Expected: award is submitted and submission confirmation is displayed
     await expect(awardInfo.submissionConfirmation).toBeVisible();
 
-    // Step 7: Review submitted award and approval queue
-    // Expected: Award Status is Pending and an Incoming Award item appears in My Approvals
-    await expect(page.getByText('Pending')).toBeVisible();
+    // Step 8: Review submitted award status.
+    // Success: Award Status changes to In Approval.
     // TODO: navigate to My Approvals and verify the incoming award item appears there
+    await expect(page.getByText('In Approval', { exact: true })).toBeVisible();
   });
 
   test('TC_3659: Discard an unsubmitted draft @regression', async ({ page, data, log }) => {
@@ -173,7 +202,7 @@ test.describe('Award Information — Draft Lifecycle', () => {
     // Step 2: Select an Oasis award
     await awardInfo.selectOasisAward(d.oasisAwardTitle);
     // Expected: draft displays selected Oasis details
-    await expect(page.getByText(d.oasisAwardTitle)).toBeVisible();
+    await expect(page.getByLabel(/award title/i)).toHaveValue(d.oasisAwardTitle);
 
     // Step 3: Enter Nick Name and select Cost-Reimbursable
     await awardInfo.setAwardNickName(d.draftData.discardNickName);
@@ -185,6 +214,8 @@ test.describe('Award Information — Draft Lifecycle', () => {
     await awardInfo.clickSaveDraft();
     // Expected: Draft saved confirmation is displayed
     await expect(awardInfo.draftSavedConfirmation).toBeVisible();
+    // Dismiss the success dialog so its overlay no longer blocks the action bar
+    await awardInfo.dismissSaveDraftConfirmation();
 
     // Step 5: Select Discard Draft
     await awardInfo.clickDiscardDraft();

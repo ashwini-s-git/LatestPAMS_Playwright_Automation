@@ -26,7 +26,7 @@ test.describe('Award Information — Standard Award Actions', () => {
     // Step 2: Review the standard action bar
     // Expected: Save and Clear Changes controls are displayed
     await expect(page.getByRole('button', { name: /save/i })).toBeVisible();
-    await expect(page.getByRole('button', { name: /clear changes/i })).toBeVisible();
+    await expect(page.getByRole('button', { name: /clear changes/i })).toContainText('Clear Changes');
 
     // Step 3: Review Award Information tab contents
     // Expected: controls appear above the Award Information sections

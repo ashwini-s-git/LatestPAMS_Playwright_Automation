@@ -43,7 +43,7 @@ test.describe('Award Information — Financial Preferences', () => {
     // Step 4: Select Advance Payment in Payment Type
     await awardInfo.selectPaymentType(d.financialPreferences.paymentType);
     // Expected: Advance Payment is displayed as the selected payment type
-    await expect(page.getByLabel(/payment type/i)).toContainText(d.financialPreferences.paymentType);
+    await expect(awardInfo.paymentTypeControl).toContainText(d.financialPreferences.paymentType);
 
     // Step 5: Select Full NICRA in Indirect Cost Rate
     await awardInfo.selectIndirectCostRate(d.financialPreferences.indirectCostRate);
@@ -54,18 +54,18 @@ test.describe('Award Information — Financial Preferences', () => {
     await awardInfo.selectUseEgpafTemplateInFinancial(d.financialPreferences.useEgpafTemplate);
     await awardInfo.selectCurrency(d.financialPreferences.currency);
     // Expected: selected values are Yes and EUR
-    await expect(page.getByLabel(/currency/i)).toContainText(d.financialPreferences.currency);
+    await expect(awardInfo.currencyControl).toContainText(d.financialPreferences.currency);
 
     // Step 7: Select 25% in Budget Flexibility
     await awardInfo.selectBudgetFlexibility(d.financialPreferences.budgetFlexibility);
     // Expected: 25% is displayed as the selected budget flexibility
-    await expect(page.getByLabel(/budget flexibility/i)).toContainText(d.financialPreferences.budgetFlexibility);
+    await expect(awardInfo.budgetFlexibilityControl).toContainText(d.financialPreferences.budgetFlexibility);
 
     // Step 8: Review all financial preference controls
     // Expected: payment type, ICR, reporting option, currency, and budget flexibility are all displayed
-    await expect(page.getByLabel(/payment type/i)).toContainText(d.financialPreferences.paymentType);
+    await expect(awardInfo.paymentTypeControl).toContainText(d.financialPreferences.paymentType);
     await expect(awardInfo.indirectCostRateControl).toContainText(d.financialPreferences.indirectCostRate);
-    await expect(page.getByLabel(/currency/i)).toContainText(d.financialPreferences.currency);
-    await expect(page.getByLabel(/budget flexibility/i)).toContainText(d.financialPreferences.budgetFlexibility);
+    await expect(awardInfo.currencyControl).toContainText(d.financialPreferences.currency);
+    await expect(awardInfo.budgetFlexibilityControl).toContainText(d.financialPreferences.budgetFlexibility);
   });
 });

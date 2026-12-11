@@ -1,5 +1,6 @@
 {
   "oasisAwardTitle": "Pediatric Differentiated Service Delivery — Cameroon",
+  "oasisAwardNumber": "TODO: replace with the actual Oasis award number for QA",
 
   "existingAwards": {
     "activeTestAward": "Hybrid CR FFP title",
@@ -21,6 +22,10 @@
       "costReimbursable": "Cost-Reimbursable",
       "firmFixedPrice": "Firm Fixed Price",
       "hybridCrFfp": "Hybrid: CR / FFP"
+    },
+    "submissionDates": {
+      "projectStart": "TODO: replace with a valid project start date",
+      "projectClose": "TODO: replace with a valid project close date"
     },
     "postDraftEditable": {
       "nickName": "QA Active Award",
