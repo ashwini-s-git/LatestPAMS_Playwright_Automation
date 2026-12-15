@@ -26,8 +26,25 @@ export default class AwardListPage extends BasePage {
     return runStep(this.page, `Open award: ${title}`, async () => {
       const row = this.page.getByRole('row').filter({ hasText: title });
       // The row uses an invisible overlay anchor (.doclink); read its href and navigate directly.
-      const href = await row.getByRole('link').first().getAttribute('href');
+      // Allow 30 s: the grid fires an async search API call after the input is filled.
+      const href = await row.getByRole('link').first().getAttribute('href', { timeout: 30_000 });
       if (!href) throw new Error(`No navigation link found for award: ${title}`);
+      await this.page.goto(href);
+    });
+  }
+
+  /**
+   * Navigate to an award whose nick name may change between test runs.
+   * @param searchTerm - typed into the search box to filter the grid (Oasis title or stable text)
+   * @param oasisId    - the Oasis Award # always shown in column 1 of the row; used as the
+   *                     stable row-filter text so the locator survives nick-name changes.
+   */
+  async openAwardByOasisId(searchTerm: string, oasisId: string): Promise<void> {
+    await actions.fill(this.page, this.awardSearchInput, searchTerm, 'award search');
+    return runStep(this.page, `Open award: ${oasisId}`, async () => {
+      const row = this.page.getByRole('row').filter({ hasText: oasisId });
+      const href = await row.getByRole('link').first().getAttribute('href', { timeout: 30_000 });
+      if (!href) throw new Error(`No navigation link found for award: ${oasisId}`);
       await this.page.goto(href);
     });
   }

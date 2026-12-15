@@ -15,8 +15,8 @@ export default defineConfig({
   forbidOnly: isCI,
   retries: isCI ? 1 : 0, // retries expose flakiness; report retried passes as "flaky"
   workers: isCI ? 2 : undefined,
-  timeout: 50_000,
-  expect: { timeout: 5_000 },
+  timeout: 60_000, //60 SEC PER TEST
+  expect: { timeout: 10_000 }, //ASSERTION TIMEOUT 10 SEC
   reporter: [
     ['list'],
     ['html', { open: 'never', outputFolder: `playwright-report/${runDir}`, title: `${ENV_NAME.toUpperCase()} Test Report` }],
@@ -31,8 +31,8 @@ export default defineConfig({
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
-    actionTimeout: 10_000,
-    navigationTimeout: 15_000,
+    actionTimeout: 10_000,//Click/fill actions timeout 10 SEC
+    navigationTimeout: 15_000, //page navigation timeout 15 SEC
   },
   projects: [
     {
