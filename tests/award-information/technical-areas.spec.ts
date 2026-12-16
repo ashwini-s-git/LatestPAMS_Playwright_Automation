@@ -1,11 +1,13 @@
 // tests/award-information/technical-areas.spec.ts
-// TC_3654 — Add and remove Technical Areas
-// TC_3655 — Keep Technical Areas separate by award
+// TC018 — Add and remove Technical Areas
+// TC019 — Maintain award-specific Technical Areas
+// TC020 — Save Narrative/Summary
 import { test, expect } from '../../fixtures';
 import AwardListPage from '../../pages/awards/award-list.page';
 import AwardInformationPage from '../../pages/awards/award-information.page';
 
 interface AwardData {
+  oasisAwardTitle: string;
   existingAwards: {
     activeTestAward: string;
     activeNonDraftAward: string;
@@ -15,91 +17,128 @@ interface AwardData {
     second: string;
     forIsolationTest: string;
   };
+  draftData: {
+    narrativeNickName: string;
+    narrativeSummary: string;
+  };
 }
 
-test.describe('Award Information — Technical Areas', () => {
+test.describe('Award Information — Programmatic Information', () => {
 
-  test('TC_3654: Add and remove Technical Areas @regression', async ({ page, data, log }) => {
+  test('TC018: Add and remove Technical Areas @regression', async ({ page, data, log }) => {
     const d = data<AwardData>('award-information.json');
-    log.info('TC_3654 start');
+    log.info('TC018 start');
 
     const awardList = new AwardListPage(page);
     const awardInfo = new AwardInformationPage(page);
 
-    // Step 1: Open the Award Information tab and expand Programmatic Information
+    // Step 1: Open an editable QA award and expand Programmatic Information
+    // Expected: Technical Areas and Narrative/Summary are displayed
     await awardList.goto();
     await awardList.openAwardByTitle(d.existingAwards.activeTestAward);
     await awardInfo.expandProgrammaticInformation();
-    // Expected: Technical Areas selector and Narrative/Summary field are displayed
     await expect(page.getByLabel(/technical areas/i)).toBeVisible();
     await expect(page.getByLabel(/narrative\/summary/i)).toBeVisible();
 
     // Step 2: Open the Technical Areas selector
+    // Expected: available technical areas are listed
     await awardInfo.openTechnicalAreasSelector();
-    // Expected: available technical area options are displayed
     await expect(page.getByRole('option', { name: d.technicalAreas.first })).toBeVisible();
 
-    // Step 3: Select Pediatric Treatment
+    // Step 3: Select Laboratory Systems and HIV Treatment
+    // Expected: both values appear as selected chips
     await awardInfo.selectTechnicalAreaOption(d.technicalAreas.first);
-    // Expected: Pediatric Treatment appears as a selected chip
     await expect(awardInfo.technicalAreaChips.filter({ hasText: d.technicalAreas.first })).toBeVisible();
-
-    // Step 4: Select HIV Treatment from the selector
     await awardInfo.openTechnicalAreasSelector();
     await awardInfo.selectTechnicalAreaOption(d.technicalAreas.second);
-    // Expected: HIV Treatment appears as a second selected chip
     await expect(awardInfo.technicalAreaChips.filter({ hasText: d.technicalAreas.second })).toBeVisible();
 
-    // Step 5: Remove the Pediatric Treatment chip
+    // Step 4: Remove the Laboratory Systems chip using its remove control
+    // Expected: Laboratory Systems is removed while HIV Treatment remains selected
     await awardInfo.removeTechnicalAreaChip(d.technicalAreas.first);
-    // Expected: Pediatric Treatment is removed and HIV Treatment remains
     await expect(awardInfo.technicalAreaChips.filter({ hasText: d.technicalAreas.first })).toBeHidden();
     await expect(awardInfo.technicalAreaChips.filter({ hasText: d.technicalAreas.second })).toBeVisible();
 
-    // Step 6: Review Technical Areas chips
+    // Step 5: Review the Technical Areas selection
     // Expected: only HIV Treatment remains selected
     await expect(awardInfo.technicalAreaChips).toHaveCount(1);
     await expect(awardInfo.technicalAreaChips.first()).toContainText(d.technicalAreas.second);
   });
 
-  test('TC_3655: Keep Technical Areas separate by award @regression', async ({ page, data, log }) => {
+  test('TC019: Maintain award-specific Technical Areas @regression', async ({ page, data, log }) => {
     const d = data<AwardData>('award-information.json');
-    log.info('TC_3655 start');
+    log.info('TC019 start');
 
     const awardList = new AwardListPage(page);
     const awardInfo = new AwardInformationPage(page);
 
-    // Step 1: Open the first designated test award and expand Programmatic Information
+    // Step 1: Prepare two QA awards with distinguishable Technical Areas selections
+    // Expected: both awards are available and their current selections are recorded
+
+    // Step 2: Open the first award and expand Programmatic Information
+    // Expected: first award's Technical Areas are displayed
     await awardList.goto();
     await awardList.openAwardByTitle(d.existingAwards.activeTestAward);
     await awardInfo.expandProgrammaticInformation();
-    // Expected: first award displays its own Technical Areas selection
 
-    // Step 2: Add Laboratory Systems to the first award
+    // Step 3: Add Laboratory Systems to the first award and save the award
+    // Expected: Laboratory Systems is included in the first award's Technical Areas
     await awardInfo.openTechnicalAreasSelector();
     await awardInfo.selectTechnicalAreaOption(d.technicalAreas.forIsolationTest);
-    // Expected: Laboratory Systems appears as a selected chip for that award
     await expect(awardInfo.technicalAreaChips.filter({ hasText: d.technicalAreas.forIsolationTest })).toBeVisible();
 
-    // Step 3: Open a second designated award
+    // Step 4: Open the second award and review its Technical Areas
+    // Expected: second award retains its own selection without inheriting the first award's new value
     await awardList.goto();
     await awardList.openAwardByTitle(d.existingAwards.activeNonDraftAward);
     await awardInfo.expectLoaded();
-    // Expected: second award's Award Information is displayed
-
-    // Step 4: Review Technical Areas for the second award
     await awardInfo.expandProgrammaticInformation();
-    // Expected: second award displays its own saved selection and does NOT inherit the first award's value
     await expect(awardInfo.technicalAreaChips.filter({ hasText: d.technicalAreas.forIsolationTest })).toBeHidden();
 
-    // Step 5: Reopen the first designated award
+    // Step 5: Reopen the first award and review Technical Areas
+    // Expected: Laboratory Systems remains associated with the first award
     await awardList.goto();
     await awardList.openAwardByTitle(d.existingAwards.activeTestAward);
     await awardInfo.expandProgrammaticInformation();
-    // Expected: first award's Technical Areas are displayed again
-
-    // Step 6: Review the first award selection
-    // Expected: Laboratory Systems remains associated with the first award
     await expect(awardInfo.technicalAreaChips.filter({ hasText: d.technicalAreas.forIsolationTest })).toBeVisible();
+  });
+
+  test('TC020: Save Narrative/Summary @regression', async ({ page, data, log }) => {
+    const d = data<AwardData>('award-information.json');
+    log.info('TC020 start');
+
+    const awardList = new AwardListPage(page);
+    const awardInfo = new AwardInformationPage(page);
+
+    // Step 1: Create a new editable QA draft and expand Programmatic Information
+    // Expected: Narrative/Summary field is available
+    await awardList.goto();
+    await awardList.clickAddNewAward();
+    await awardInfo.expectLoaded();
+    await awardInfo.selectOasisAward(d.oasisAwardTitle);
+    await awardInfo.setAwardNickName(d.draftData.narrativeNickName);
+    await awardInfo.expandProgrammaticInformation();
+    await expect(page.getByLabel(/narrative\/summary/i)).toBeVisible();
+
+    // Step 2: Enter QA program summary in Narrative/Summary
+    // Expected: complete QA narrative is displayed in the text area
+    await awardInfo.setNarrativeSummary(d.draftData.narrativeSummary);
+    await expect(page.getByLabel(/narrative\/summary/i)).toHaveValue(d.draftData.narrativeSummary);
+
+    // Step 3: Select Save Draft
+    // Expected: draft is saved
+    await awardInfo.clickSaveDraft();
+    await expect(awardInfo.draftSavedConfirmation).toBeVisible();
+
+    // Step 4: Reopen the same draft and expand Programmatic Information
+    // Expected: saved Programmatic Information is loaded
+    await awardInfo.dismissSaveDraftConfirmation();
+    await awardList.goto();
+    await awardList.openAwardByTitle(d.draftData.narrativeNickName);
+    await awardInfo.expandProgrammaticInformation();
+
+    // Step 5: Review Narrative/Summary
+    // Expected: saved QA narrative is retained
+    await expect(page.getByLabel(/narrative\/summary/i)).toHaveValue(d.draftData.narrativeSummary);
   });
 });

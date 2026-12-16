@@ -1,14 +1,17 @@
 {
   "oasisAwardTitle": "QA award",
+  "oasisAwardNumber": "54345",
+
   "existingAwards": {
     "activeTestAward": "Periodic HIV",
-    "qaAward": "FFP QA Award",
-    "activeAwardWithoutGuinea": "Hybrid CR FFP Check BNS Agency",
-    "activeNonDraftAward": "Hybrid CR FFP Check BNS Agency",
-    "firstTestAward": "Periodic HIV",
-    "secondTestAward": "Hybrid CR FFP Check BNS Agency",
-    "multiYearActiveAward": "4 years"
+    "activeTestAwardOasisId": "AWD-1234",
+    "activeAwardWithoutGuinea": "Hybrid CR FFP Check",
+    "activeNonDraftAward": "Hybrid CR FFP Check",
+    "contactGridTestAward": "Hybrid CR FFP Check",
+    "pendingAward": "TODO: replace with the title of a QA award in Pending status",
+    "returnedDraftAward": "TODO: replace with the title of a QA award returned to Draft with a rejection note"
   },
+
   "qaAwardRecord": {
     "oasisAwardNumber": "54345",
     "title": "QA award",
@@ -16,8 +19,9 @@
     "funder": "ASF (Association de Sante Familiale)",
     "status": "Active",
     "awardType": "Firm Fixed Price",
-    "projectStartDate": null,
-    "projectCloseDate": null,
+    "indirectCostRate": "No ICR",
+    "projectStartDate": "2024-01-01",
+    "projectCloseDate": "2026-12-31",
     "countries": [],
     "regions": [],
     "isMultiYearProject": "No",
@@ -27,56 +31,75 @@
     "budgetCeiling": "$40,000.00",
     "currentObligation": "$0.00"
   },
+
   "funderInformation": {
-    "primeFunderName": "ASF (Association de Sante Familiale)",
+    "primeFunderName": "USAID",
     "subRecipientYes": "Yes",
     "subRecipientNo": "No"
   },
+
   "awardDetails": {
     "awardTypeOptions": {
       "costReimbursable": "Cost-Reimbursable",
       "firmFixedPrice": "Firm Fixed Price",
-      "hybridCrFfp": "Hybrid: CR / FFP"
-    },
-    "postDraftEditable": {
-      "nickName": "DEV Sample Active Award",
-      "country": "Guinea",
-      "region": "West & Central Africa",
-      "useEgpafTemplate": "No"
+      "performanceBasedFinancing": "Performance Based Financing",
+      "hybridCrFfp": "Hybrid: CR / FFP",
+      "hybridCrPbf": "Hybrid: CR / PBF",
+      "hybridFfpPbf": "Hybrid: FFP / PBF",
+      "hybridCrFfpPbf": "Hybrid: CR / FFP / PBF"
     },
     "multiYear": {
       "isMultiYearProject": "Yes",
-      "years": "3"
+      "years": "2"
+    },
+    "countries": ["Kenya", "Malawi"],
+    "region": "Kenya - Nairobi",
+    "postDraftEditable": {
+      "nickName": "DEV Sample Active Award",
+      "country": "Cameroon",
+      "region": "Cameroon - Adamawa",
+      "useEgpafTemplate": "No"
     }
   },
+
   "financialPreferences": {
     "paymentType": "Advance Payment",
     "indirectCostRate": "Full NICRA",
     "customICRRate": "Custom ICR",
-    "customICRDescription": "Sample approved custom rate for eligible direct costs.",
+    "customICRDescription": "QA custom rate applied to eligible direct costs",
     "currency": "EUR",
     "budgetFlexibility": "25%",
-    "useEgpafTemplate": "Yes"
+    "useEgpafTemplate": "No"
   },
+
   "funderContact": {
     "name": "DEV Sample Funder Contact",
     "title": "Program Officer",
     "email": "dev.sample.contact@example.org",
     "role": "Programmatic"
   },
+
   "technicalAreas": {
-    "first": "Pediatric Treatment",
-    "second": "HIV Treatment",
-    "forIsolationTest": "Laboratory Systems"
+    "first": "Laboratory strengthening",
+    "second": "Adult treatment",
+    "forIsolationTest": "Laboratory strengthening"
   },
+
   "draftData": {
-    "programmaticNickName": "DEV Sample Programmatic Draft",
-    "programmaticNarrative": "Sample pediatric treatment optimization activities in Guinea and Togo.",
-    "multiSectionNickName": "DEV Sample Multi-Section Draft",
-    "multiSectionNarrative": "Sample narrative for validating draft persistence across award sections.",
-    "approvalNickName": "DEV Sample Approval Draft",
-    "discardNickName": "DEV Sample Discard Draft"
+    "requiredDraftNickName": "DEV Required Draft",
+    "optionalDraftNickName": "DEV Optional Draft",
+    "crossSectionNickName": "DEV Cross Section Draft",
+    "crossSectionNarrative": "DEV cross-section summary",
+    "narrativeNickName": "DEV Narrative Draft",
+    "narrativeSummary": "DEV program summary for the designated test award",
+    "countriesDraftNickName": "DEV Countries Draft",
+    "customICRDraftNickName": "DEV Custom ICR Draft",
+    "awardTypeDraftNickName": "DEV Award Type Draft",
+    "approvalNickName": "DEV Approval Draft",
+    "correctedNickName": "DEV Corrected Draft",
+    "discardNickName": "DEV Discard Draft"
   },
+
   "fixedDeliverables": {
     "scopeTestDeliverableTitle": "DEV Sample Scope Check A",
     "deliverableType": "TODO: select a deliverable type available in dev",

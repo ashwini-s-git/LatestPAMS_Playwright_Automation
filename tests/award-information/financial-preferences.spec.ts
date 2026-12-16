@@ -1,5 +1,5 @@
 // tests/award-information/financial-preferences.spec.ts
-// TC_3646 — Set draft financial preferences
+// TC011 — Set optional financial preferences
 import { test, expect } from '../../fixtures';
 import AwardListPage from '../../pages/awards/award-list.page';
 import AwardInformationPage from '../../pages/awards/award-information.page';
@@ -14,58 +14,66 @@ interface AwardData {
     currency: string;
     budgetFlexibility: string;
   };
+  draftData: { requiredDraftNickName: string };
 }
 
 test.describe('Award Information — Financial Preferences', () => {
 
-  test('TC_3646: Set draft financial preferences @regression', async ({ page, data, log }) => {
+  test('TC011: Set optional financial preferences @regression', async ({ page, data, log }) => {
     const d = data<AwardData>('award-information.json');
-    log.info('TC_3646 start');
+    log.info('TC011 start');
 
     const awardList = new AwardListPage(page);
     const awardInfo = new AwardInformationPage(page);
 
-    // Step 1: Open Awards page and Add New Award
+    // Step 1: Open a new editable QA draft and select Cost-Reimbursable for Award Type
+    // Expected: Cost-Reimbursable is selected for the draft
     await awardList.goto();
     await awardList.clickAddNewAward();
-    // Expected: new editable draft opens
     await awardInfo.expectLoaded();
-
-    // Step 2: Select Cost-Reimbursable in Award Type
+    await awardInfo.selectOasisAward(d.oasisAwardTitle);
+    await awardInfo.setAwardNickName(d.draftData.requiredDraftNickName);
     await awardInfo.selectAwardType(d.awardDetails.awardTypeOptions.costReimbursable);
-    // Expected: Cost-Reimbursable is displayed as the selected Award Type
     await expect(awardInfo.awardTypeLocator).toContainText(d.awardDetails.awardTypeOptions.costReimbursable);
 
-    // Step 3: Expand Financial Information
+    // Step 2: Expand Financial Information
+    // Expected: Payment Type, Indirect Cost Rate, Use EGPAF Financial Reporting Template,
+    //           Currency, and Budget Flexibility controls are displayed
     await awardInfo.expandFinancialInformation();
-    // Expected: financial preference controls are displayed
+    await expect(awardInfo.paymentTypeControl).toBeVisible();
+    await expect(awardInfo.indirectCostRateControl).toBeVisible();
+    await expect(awardInfo.currencyControl).toBeVisible();
+    await expect(awardInfo.budgetFlexibilityControl).toBeVisible();
 
-    // Step 4: Select Advance Payment in Payment Type
+    // Step 3: Select Advance Payment, Full NICRA, No for the reporting template, EUR, and 25%
+    // Expected: each selected value is displayed in its corresponding financial field
     await awardInfo.selectPaymentType(d.financialPreferences.paymentType);
-    // Expected: Advance Payment is displayed as the selected payment type
-    await expect(page.getByLabel(/payment type/i)).toContainText(d.financialPreferences.paymentType);
+    await expect(awardInfo.paymentTypeControl).toContainText(d.financialPreferences.paymentType);
 
-    // Step 5: Select Full NICRA in Indirect Cost Rate
     await awardInfo.selectIndirectCostRate(d.financialPreferences.indirectCostRate);
-    // Expected: Full NICRA is displayed as the selected indirect cost rate
     await expect(awardInfo.indirectCostRateControl).toContainText(d.financialPreferences.indirectCostRate);
 
-    // Step 6: Select Yes in Use EGPAF Financial Reporting Template and EUR in Currency
     await awardInfo.selectUseEgpafTemplateInFinancial(d.financialPreferences.useEgpafTemplate);
     await awardInfo.selectCurrency(d.financialPreferences.currency);
-    // Expected: selected values are Yes and EUR
-    await expect(page.getByLabel(/currency/i)).toContainText(d.financialPreferences.currency);
+    await expect(awardInfo.currencyControl).toContainText(d.financialPreferences.currency);
 
-    // Step 7: Select 25% in Budget Flexibility
     await awardInfo.selectBudgetFlexibility(d.financialPreferences.budgetFlexibility);
-    // Expected: 25% is displayed as the selected budget flexibility
-    await expect(page.getByLabel(/budget flexibility/i)).toContainText(d.financialPreferences.budgetFlexibility);
+    await expect(awardInfo.budgetFlexibilityControl).toContainText(d.financialPreferences.budgetFlexibility);
 
-    // Step 8: Review all financial preference controls
-    // Expected: payment type, ICR, reporting option, currency, and budget flexibility are all displayed
-    await expect(page.getByLabel(/payment type/i)).toContainText(d.financialPreferences.paymentType);
+    // Step 4: Save Draft and reopen Financial Information
+    // Expected: saved financial preferences are available on the draft
+    await awardInfo.clickSaveDraft();
+    await expect(awardInfo.draftSavedConfirmation).toBeVisible();
+    await awardInfo.dismissSaveDraftConfirmation();
+    await awardList.goto();
+    await awardList.openAwardByTitle(d.draftData.requiredDraftNickName);
+    await awardInfo.expandFinancialInformation();
+
+    // Step 5: Review each financial control
+    // Expected: Advance Payment, Full NICRA, No, EUR, and 25% remain selected
+    await expect(awardInfo.paymentTypeControl).toContainText(d.financialPreferences.paymentType);
     await expect(awardInfo.indirectCostRateControl).toContainText(d.financialPreferences.indirectCostRate);
-    await expect(page.getByLabel(/currency/i)).toContainText(d.financialPreferences.currency);
-    await expect(page.getByLabel(/budget flexibility/i)).toContainText(d.financialPreferences.budgetFlexibility);
+    await expect(awardInfo.currencyControl).toContainText(d.financialPreferences.currency);
+    await expect(awardInfo.budgetFlexibilityControl).toContainText(d.financialPreferences.budgetFlexibility);
   });
 });

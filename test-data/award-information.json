@@ -1,13 +1,14 @@
 {
-  "oasisAwardTitle": "Pediatric Differentiated Service Delivery — Cameroon",
+  "oasisAwardTitle": "QA award",
+  "oasisAwardNumber": "54345",
 
   "existingAwards": {
     "activeTestAward": "Hybrid CR FFP title",
-  "activeAwardWithoutGuinea": "Periodic HIV Integration",
+    "activeAwardWithoutGuinea": "Periodic HIV Integration",
     "activeNonDraftAward": "Periodic HIV",
-    "firstTestAward": "TODO: replace with award A title for the Fixed Deliverables scope test",
-    "secondTestAward": "TODO: replace with award B title for the Fixed Deliverables scope test",
-    "multiYearActiveAward": "TODO: replace with the title of an Active multi-year (Is multi-year: Yes, 2 years) award"
+    "contactGridTestAward": "Hybrid CR FFP title",
+    "pendingAward": "TODO: replace with the title of a QA award in Pending status",
+    "returnedDraftAward": "TODO: replace with the title of a QA award returned to Draft with a rejection note"
   },
 
   "funderInformation": {
@@ -20,16 +21,23 @@
     "awardTypeOptions": {
       "costReimbursable": "Cost-Reimbursable",
       "firmFixedPrice": "Firm Fixed Price",
-      "hybridCrFfp": "Hybrid: CR / FFP"
+      "performanceBasedFinancing": "Performance Based Financing",
+      "hybridCrFfp": "Hybrid: CR / FFP",
+      "hybridCrPbf": "Hybrid: CR / PBF",
+      "hybridFfpPbf": "Hybrid: FFP / PBF",
+      "hybridCrFfpPbf": "Hybrid: CR / FFP / PBF"
     },
+    "multiYear": {
+      "isMultiYearProject": "Yes",
+      "years": "2"
+    },
+    "countries": ["Kenya", "Malawi"],
+    "region": "Kenya - Nairobi",
     "postDraftEditable": {
       "nickName": "QA Active Award",
       "country": "Guinea",
       "region": "West & Central Africa",
       "useEgpafTemplate": "No"
-    },
-    "multiYear": {
-      "years": "3"
     }
   },
 
@@ -37,10 +45,10 @@
     "paymentType": "Advance Payment",
     "indirectCostRate": "Full NICRA",
     "customICRRate": "Custom ICR",
-    "customICRDescription": "Apply the approved custom rate to eligible direct costs",
+    "customICRDescription": "QA custom rate applied to eligible direct costs",
     "currency": "EUR",
     "budgetFlexibility": "25%",
-    "useEgpafTemplate": "Yes"
+    "useEgpafTemplate": "No"
   },
 
   "funderContact": {
@@ -51,17 +59,23 @@
   },
 
   "technicalAreas": {
-    "first": "Pediatric Treatment",
-    "second": "HIV Treatment",
-    "forIsolationTest": "Laboratory Systems"
+    "first": "Laboratory strengthening",
+    "second": "Adult treatment",
+    "forIsolationTest": "Laboratory strengthening"
   },
 
   "draftData": {
-    "programmaticNickName": "QA Programmatic Draft",
-    "programmaticNarrative": "Pediatric treatment optimization in Guinea and Togo.",
-    "multiSectionNickName": "QA Multi-Section Draft",
-    "multiSectionNarrative": "QA draft narrative",
+    "requiredDraftNickName": "QA Required Draft",
+    "optionalDraftNickName": "QA Optional Draft",
+    "crossSectionNickName": "QA Cross Section Draft",
+    "crossSectionNarrative": "QA cross-section summary",
+    "narrativeNickName": "QA Narrative Draft",
+    "narrativeSummary": "QA program summary for the designated test award",
+    "countriesDraftNickName": "QA Countries Draft",
+    "customICRDraftNickName": "QA Custom ICR Draft",
+    "awardTypeDraftNickName": "QA Award Type Draft",
     "approvalNickName": "QA Approval Draft",
+    "correctedNickName": "QA Corrected Draft",
     "discardNickName": "QA Discard Draft"
   },
 

@@ -1,5 +1,6 @@
 // tests/award-information/funder-information.spec.ts
-// TC_3638 | TC_3639 — Prime Funder sub-recipient visibility
+// TC005 — Set Prime Funder for a sub-award
+// TC006 — Hide Prime Funder when not a sub-award
 import { test, expect } from '../../fixtures';
 import AwardListPage from '../../pages/awards/award-list.page';
 import AwardInformationPage from '../../pages/awards/award-information.page';
@@ -16,65 +17,83 @@ test.describe('Award Information — Funder Information', () => {
   test.beforeEach(async ({ page }) => {
     awardList = new AwardListPage(page);
     awardInfo = new AwardInformationPage(page);
-    // Step 1 (shared): Open Awards page and select Add New Award
+    // Step 1 (shared): Create a new draft and open Funder Information
     await awardList.goto();
     await awardList.clickAddNewAward();
     await awardInfo.expectLoaded();
   });
 
-  test('TC_3638: Set a Prime Funder for a sub-recipient @regression', async ({ page, data, log }) => {
+  test('TC005: Set Prime Funder for a sub-award @regression', async ({ page, data, log }) => {
+    test.setTimeout(120_000); // selectPrimeFunder waits up to 30 s for API-loaded options + 30 s for Save Draft
     const d = data<AwardData>('award-information.json');
-    log.info('TC_3638 start');
+    log.info('TC005 start');
 
-    // Step 2: Select the Oasis award
-    await awardInfo.selectOasisAward(d.oasisAwardTitle);
-    // Expected: selected Oasis award title is displayed and award details are populated
-    await expect(page.getByText(d.oasisAwardTitle)).toBeVisible();
+    // Step 1 (done in beforeEach): Create a new draft and open Funder Information
+    // Expected: Funder controls and Yes/No sub-recipient options are displayed
+    // The question renders as plain text + radio elements (no ARIA group role on the container).
+    await expect(page.getByText(/is egpaf a sub to another organization/i)).toBeVisible();
 
-    // Step 3: Locate Is EGPAF a sub to another organization in Funder Information
-    // Expected: Yes and No options are available on the draft
-    await expect(page.getByRole('group', { name: /is egpaf a sub to another organization/i })).toBeVisible();
-
-    // Step 4: Select Yes
-    await awardInfo.selectIsEgpafSubRecipient('Yes');
+    // Step 2: Select Yes for Is EGPAF a sub to another organization?
     // Expected: Prime Funder field becomes visible
+    await awardInfo.selectIsEgpafSubRecipient('Yes');
     await expect(awardInfo.primeFunderField).toBeVisible();
 
-    // Step 5: Select UNICEF in Prime Funder
+    // Step 3: Open the Prime Funder selector
+    // Expected: available Prime Funder choices are displayed
+    await awardInfo.primeFunderField.click();
+    await expect(page.getByRole('option', { name: d.funderInformation.primeFunderName })).toBeVisible();
+
+    // Step 4: Select UNICEF as Prime Funder
+    // Expected: UNICEF is displayed in the Prime Funder field
     await awardInfo.selectPrimeFunder(d.funderInformation.primeFunderName);
-    // Expected: UNICEF is displayed as the selected Prime Funder
     await expect(awardInfo.primeFunderField).toContainText(d.funderInformation.primeFunderName);
 
-    // Step 6: Review the Funder Information section
-    // Expected: sub-recipient answer is Yes and UNICEF is shown as Prime Funder
-    await expect(page.getByRole('group', { name: /is egpaf a sub to another organization/i })
-      .getByRole('radio', { name: 'Yes' })).toBeChecked();
+    // Step 5: Review the Funder Information section
+    // Expected: Yes sub-recipient selection and UNICEF Prime Funder are displayed together
+    // .last() resolves to the innermost matching div (EGPAF radios only), matching the
+    // approach used in selectIsEgpafSubRecipient in the page object.
+    const egpafSubGroupTC005 = page.locator('div').filter({
+      hasText: /is egpaf a sub to another organization/i,
+      has: page.getByRole('radio'),
+    }).last();
+    await expect(egpafSubGroupTC005.getByRole('radio', { name: 'Yes' })).toBeChecked();
     await expect(awardInfo.primeFunderField).toBeVisible();
   });
 
-  test('TC_3639: Hide Prime Funder when EGPAF is not a sub-recipient @regression', async ({ page, data, log }) => {
+  test('TC006: Hide Prime Funder when not a sub-award @regression', async ({ page, data, log }) => {
     const d = data<AwardData>('award-information.json');
-    log.info('TC_3639 start');
+    log.info('TC006 start');
 
-    // Step 2: Select the Oasis award
-    await awardInfo.selectOasisAward(d.oasisAwardTitle);
-    // Expected: Oasis award is selected for the draft
-    await expect(page.getByText(d.oasisAwardTitle)).toBeVisible();
+    // Step 1 (done in beforeEach): Create a new draft and open Funder Information
+    // Expected: sub-recipient choices are displayed
+    await expect(page.getByText(/is egpaf a sub to another organization/i)).toBeVisible();
 
-    // Step 3: Select Yes for Is EGPAF a sub
+    // Scope to the innermost div that contains the EGPAF question and its radio buttons.
+    // .last() resolves to that innermost match, excluding the broader section wrapper which
+    // also contains "Is this a multi-year project?" and its Yes/No radios.
+    const egpafSubGroup = page.locator('div').filter({
+      hasText: /is egpaf a sub to another organization/i,
+      has: page.getByRole('radio'),
+    }).last();
+
+    // Step 2: Select No for Is EGPAF a sub to another organization?
+    // Expected: No is selected
+    await awardInfo.selectIsEgpafSubRecipient('No');
+    await expect(egpafSubGroup.getByRole('radio', { name: 'No' })).toBeChecked();
+
+    // Step 3: Review the Prime Funder area
+    // Expected: Prime Funder field is not displayed while No is selected
+    await expect(awardInfo.primeFunderField).toBeHidden();
+
+    // Step 4: Select Yes for the sub-recipient question
+    // Expected: Prime Funder field is displayed
     await awardInfo.selectIsEgpafSubRecipient('Yes');
-    // Expected: Prime Funder field becomes visible
     await expect(awardInfo.primeFunderField).toBeVisible();
 
-    // Step 4: Select No for Is EGPAF a sub
+    // Step 5: Select No again and review Funder Information
+    // Expected: Prime Funder field is hidden and No selection remains displayed
     await awardInfo.selectIsEgpafSubRecipient('No');
-    // Expected: No is selected and Prime Funder field is hidden
     await expect(awardInfo.primeFunderField).toBeHidden();
-
-    // Step 5: Review the Funder Information section
-    // Expected: No response is selected and no Prime Funder input is displayed
-    await expect(page.getByRole('group', { name: /is egpaf a sub to another organization/i })
-      .getByRole('radio', { name: 'No' })).toBeChecked();
-    await expect(awardInfo.primeFunderField).toBeHidden();
+    await expect(egpafSubGroup.getByRole('radio', { name: 'No' })).toBeChecked();
   });
 });

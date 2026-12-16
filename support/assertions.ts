@@ -24,4 +24,7 @@ export const assertions = {
 
   title: (page: Page, expected: string | RegExp) =>
     runStep(page, `Expect title ${expected}`, () => expect(page).toHaveTitle(expected)),
+
+  enabled: (page: Page, target: Locator, name: string, timeout = 5000) =>
+    runStep(page, `Expect ${name} enabled`, () => expect(target).toBeEnabled({ timeout })),
 };
