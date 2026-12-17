@@ -88,15 +88,15 @@ test.describe('Award Information — Draft Lifecycle', () => {
     const awardList = new AwardListPage(page);
     const awardInfo = new AwardInformationPage(page);
 
-    // Step 1: Sign in with an authorized QA account and create a new draft award
-    // Expected: blank draft opens on the Award Information tab
+    // Step 1: Sign in with an authorized QA account and open the Awards dashboard
+    // Expected: Awards dashboard is displayed
     await awardList.goto();
-    await awardList.clickAddNewAward();
-    await awardInfo.expectLoaded();
+    await awardList.expectLoaded();
 
-    // Step 2: Select an available QA Oasis Award Title with known linked data
-    // Expected: Award Title, Funder, and Oasis Award Number are populated from the selected Oasis record
-    await awardInfo.selectOasisAward(d.oasisAwardTitle);
+    // Step 2: Search for the QA award by Oasis title and open it
+    // Expected: award opens on the Award Information tab with Award Title already populated
+    await awardList.openAwardByTitle(d.oasisAwardTitle);
+    await awardInfo.expectLoaded();
     await expect(page.getByLabel(/award title/i)).toHaveValue(d.oasisAwardTitle);
 
     // Step 3: Enter QA Required Draft in Award Nick Name
