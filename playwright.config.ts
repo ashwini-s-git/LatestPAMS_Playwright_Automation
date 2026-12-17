@@ -22,6 +22,7 @@ export default defineConfig({
     ['html', { open: 'never', outputFolder: `playwright-report/${runDir}`, title: `${ENV_NAME.toUpperCase()} Test Report` }],
     ['junit', { outputFile: `test-results/${runDir}/junit.xml` }],
     ['json', { outputFile: `test-results/${runDir}/results.json` }],
+    ['./reporters/extent-reporter', { outputFile: `playwright-report/${runDir}/extent-report.html` }],
   ],
   use: {
     baseURL,
