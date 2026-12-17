@@ -10,6 +10,7 @@ import type {
   TestResult,
   TestStep,
 } from '@playwright/test/reporter';
+import { execFileSync } from 'child_process';
 import fs from 'fs';
 import path from 'path';
 
@@ -34,6 +35,7 @@ interface TestRecord {
   retry: number;
   tags: string[];
   errorMessage: string;
+  skipReason: string;
   steps: StepRecord[];
   screenshots: string[];
   location: string;
@@ -136,6 +138,7 @@ export default class ExtentReporter implements Reporter {
       retry: result.retry,
       tags: test.tags,
       errorMessage: result.error?.message?.split('\n')[0] ?? '',
+      skipReason: result.annotations.find((a) => a.type === 'skip')?.description ?? '',
       steps: collectSteps(result.steps),
       screenshots,
       location: test.location ? `${path.basename(test.location.file)}:${test.location.line}` : '',
@@ -179,6 +182,10 @@ export default class ExtentReporter implements Reporter {
     fs.mkdirSync(path.dirname(this.outputFile), { recursive: true });
     fs.writeFileSync(this.outputFile, this.generateHtml(summary), 'utf-8');
     console.log(`\n  Extent Report → ${path.resolve(this.outputFile)}\n`);
+
+    if (!process.env.CI) {
+      execFileSync(process.execPath, [path.resolve('scripts/open-extent-report.js')], { stdio: 'inherit' });
+    }
   }
 
   printsToStdio(): boolean {
@@ -378,6 +385,12 @@ body{font:14px/1.5 'Segoe UI',system-ui,sans-serif;background:var(--bg);color:va
 #lb.open{display:flex}
 #lb img{max-width:92vw;max-height:92vh;border-radius:8px}
 #lb-x{position:absolute;top:18px;right:24px;color:#fff;font-size:28px;cursor:pointer;line-height:1;user-select:none}
+
+/* ── Skip reason box ──────────────────────────────────────────────── */
+.skip-reason-box{background:var(--skip-bg);border:1px solid #fce5b0;border-radius:5px;padding:9px 13px;font-size:12px;color:#7a5100;display:flex;align-items:flex-start;gap:7px;margin-bottom:10px}
+.skip-reason-box .sr-ic{font-size:14px;flex-shrink:0;margin-top:1px}
+.skip-reason-box .sr-text{flex:1;word-break:break-word}
+.skip-reason-box .sr-label{font-weight:700;color:var(--skip);margin-right:5px}
 
 /* ── Empty / misc ─────────────────────────────────────────────────── */
 .empty{text-align:center;padding:50px 20px;color:var(--muted);font-size:13px}
@@ -632,13 +645,14 @@ function row(t,i){
         '<span>Status: <strong style="color:var(--'+c+')">'+(t.status).toUpperCase()+'</strong></span>'+
         (t.retry?'<span>Retry: <strong>'+t.retry+'</strong></span>':'')+
       '</div>'+
+      (t.status==='skipped'&&t.skipReason?'<div class="skip-reason-box"><span class="sr-ic">&#8231;</span><span class="sr-text"><span class="sr-label">Skip Reason:</span>'+e(t.skipReason)+'</span></div>':'')+
       '<div class="d-tabs">'+
         '<span class="d-tab active" data-panel="steps" onclick="tab(this,'+i+')">Steps</span>'+
-        '<span class="d-tab" data-panel="err" onclick="tab(this,'+i+')">Error</span>'+
+        '<span class="d-tab" data-panel="err" onclick="tab(this,'+i+')">'+(t.status==='skipped'&&t.skipReason?'Skip Reason':'Error')+'</span>'+
         '<span class="d-tab" data-panel="shots" onclick="tab(this,'+i+')">Screenshots ('+t.screenshots.length+')</span>'+
       '</div>'+
       '<div class="d-panel active" id="p-steps-'+i+'">'+stepsHtml+'</div>'+
-      '<div class="d-panel" id="p-err-'+i+'">'+(t.errorMessage?'<div class="err-box">'+e(t.errorMessage)+'</div>':'<p style="color:var(--muted);font-size:12px">No errors</p>')+'</div>'+
+      '<div class="d-panel" id="p-err-'+i+'">'+(t.status==='skipped'&&t.skipReason?'<div class="skip-reason-box"><span class="sr-ic">&#8231;</span><span class="sr-text"><span class="sr-label">Skip Reason:</span>'+e(t.skipReason)+'</span></div>':(t.errorMessage?'<div class="err-box">'+e(t.errorMessage)+'</div>':'<p style="color:var(--muted);font-size:12px">No errors</p>'))+'</div>'+
       '<div class="d-panel" id="p-shots-'+i+'">'+shots+'</div>'+
     '</div>'+
   '</div>';

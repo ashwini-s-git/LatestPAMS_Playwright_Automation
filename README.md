@@ -30,6 +30,7 @@ copy .env.example .env      # then set BASE_URL and test credentials (never comm
 | Discover only | `npm run test:list` |
 | Type check | `npm run typecheck` |
 | Open HTML report (for current ENV) | `npm run report` |
+| Open Extent report | Opens automatically after a local test run; `npm run report:extent` opens it manually |
 | Build index of all environment reports | `npm run report:index` (writes `playwright-report/index.html`) |
 
 ## Structure

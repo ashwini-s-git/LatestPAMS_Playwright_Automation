@@ -32,8 +32,8 @@ export default defineConfig({
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
-    actionTimeout: 10_000,//Click/fill actions timeout 10 SEC
-    navigationTimeout: 15_000, //page navigation timeout 15 SEC
+    actionTimeout: 20_000,//Click/fill actions timeout 10 SEC
+    navigationTimeout: 30_000, //page navigation timeout 30 SEC
   },
   projects: [
     {

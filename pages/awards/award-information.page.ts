@@ -306,15 +306,20 @@ export default class AwardInformationPage extends BasePage {
   async addCountry(country: string): Promise<void> {
     return runStep(this.page, `Add country: ${country}`, async () => {
       await this.countriesSelector.click();
+      // Type to trigger the typeahead filter — the Kendo MultiSelect loads only a subset
+      // of options on open; typing narrows the list to the matching entry.
+      await this.countriesSelector.pressSequentially(country, { delay: 80 });
       // exact: true avoids matching partial names like "Equatorial Guinea" for "Guinea".
-      await this.page.getByRole('option', { name: country, exact: true }).click();
+      await this.page.getByRole('option', { name: country, exact: true }).click({ timeout: 15_000 });
     });
   }
 
   async selectRegion(region: string): Promise<void> {
     return runStep(this.page, `Select region: ${region}`, async () => {
       await this.regionsSelector.click();
-      await this.page.getByRole('option', { name: region, exact: true }).click();
+      // Type to trigger the typeahead filter — same pattern as addCountry.
+      await this.regionsSelector.pressSequentially(region, { delay: 80 });
+      await this.page.getByRole('option', { name: region, exact: true }).click({ timeout: 15_000 });
     });
   }
 
@@ -458,14 +463,12 @@ export default class AwardInformationPage extends BasePage {
     });
   }
 
-  /** Returns all selected Technical Area chip labels for assertion.
-   *  Each chip is a generic container that holds the area name and a Remove button. */
+  /** Returns all selected Technical Area chip labels for assertion. */
   get technicalAreaChips(): Locator {
-    // Chips live inside the Technical Areas section; each has a sibling "Remove <name>" button
     return this.page
-      .getByRole('combobox', { name: /add technical area/i })
-      .locator('xpath=preceding-sibling::*')
-      .or(this.page.locator('div').filter({ has: this.page.getByRole('button', { name: /^remove /i }) }));
+      .locator('.field')
+      .filter({ has: this.technicalAreasSelector })
+      .locator('.line, li[class*="k-"], .k-chip, [class*="chip-label"]');
   }
 
   async setNarrativeSummary(text: string): Promise<void> {

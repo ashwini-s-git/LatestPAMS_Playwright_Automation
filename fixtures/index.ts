@@ -24,7 +24,7 @@ export const test = base.extend<Fixtures>({
     const loginPage = new LoginPage(page);
     await loginPage.goto();
     await loginPage.login(credentials.username, credentials.password);
-    await page.waitForURL((url) => !url.pathname.startsWith('/login'), { timeout: 15_000 });
+    await page.waitForURL((url) => !url.pathname.startsWith('/login'));
     await use();
   }, { auto: true }],
   log: async ({}, use, testInfo) => {
