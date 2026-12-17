@@ -10,6 +10,7 @@ import type {
   TestResult,
   TestStep,
 } from '@playwright/test/reporter';
+import { execFileSync } from 'child_process';
 import fs from 'fs';
 import path from 'path';
 
@@ -179,6 +180,10 @@ export default class ExtentReporter implements Reporter {
     fs.mkdirSync(path.dirname(this.outputFile), { recursive: true });
     fs.writeFileSync(this.outputFile, this.generateHtml(summary), 'utf-8');
     console.log(`\n  Extent Report → ${path.resolve(this.outputFile)}\n`);
+
+    if (!process.env.CI) {
+      execFileSync(process.execPath, [path.resolve('scripts/open-extent-report.js')], { stdio: 'inherit' });
+    }
   }
 
   printsToStdio(): boolean {
