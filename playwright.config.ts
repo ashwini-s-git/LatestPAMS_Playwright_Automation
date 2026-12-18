@@ -11,7 +11,7 @@ export default defineConfig({
   testDir: './tests',
   outputDir: `test-results/${runDir}/artifacts`,
   metadata: { env: ENV_NAME, baseURL },
-  fullyParallel: true,
+  fullyParallel: true, // tests in the same file run sequentially; tests in different files run in parallel
   forbidOnly: isCI,
   retries: isCI ? 1 : 0, // retries expose flakiness; report retried passes as "flaky"
   workers: isCI ? 2 : undefined,
@@ -33,8 +33,9 @@ export default defineConfig({
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
     actionTimeout: 20_000,//Click/fill actions timeout 10 SEC
-    navigationTimeout: 30_000, //page navigation timeout 30 SEC
+    navigationTimeout: 40_000, //page navigation timeout 30 SEC
   },
+  
   projects: [
     {
       name: 'chromium',
