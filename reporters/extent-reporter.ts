@@ -700,7 +700,14 @@ function closeLb(){document.getElementById('lb').classList.remove('open');docume
 (function init(){
   const c=document.getElementById('rows');
   if(!T.length){c.innerHTML='<div class="empty">No tests recorded</div>';document.getElementById('tc').textContent='0 tests';return}
-  c.innerHTML=T.map((t,i)=>row(t,i)).join('');
+  const sorted=[...T].sort((a,b)=>{
+    const sf=(a.suitePath[0]||'').localeCompare(b.suitePath[0]||'');
+    if(sf!==0)return sf;
+    const al=parseInt((a.location||'').split(':')[1]||'0');
+    const bl=parseInt((b.location||'').split(':')[1]||'0');
+    return al-bl;
+  });
+  c.innerHTML=sorted.map((t,i)=>row(t,i)).join('');
   document.getElementById('tc').textContent=T.length+' tests';
 })();
 </script>`;

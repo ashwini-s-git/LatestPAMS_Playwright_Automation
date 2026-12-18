@@ -3,11 +3,14 @@
   "oasisAwardNumber": "54345",
 
   "existingAwards": {
-    "activeTestAward": "Periodic HIV",
-    "activeTestAwardOasisId": "AWD-1234",
-    "activeAwardWithoutGuinea": "Hybrid CR FFP Check",
-    "activeNonDraftAward": "Hybrid CR FFP Check",
-    "contactGridTestAward": "Hybrid CR FFP Check",
+    "activeTestAward": "CR  Demo title",
+    "activeTestAwardOasisId": "78789",
+    "activeAwardWithoutGuinea": "Auto_003",
+    "activeNonDraftAward": "Auto_003",
+    "contactGridTestAward": "Auto_003",
+    "multiYearActiveAward": "Auto_003",
+    "firstTestAward": "Auto_003",
+    "secondTestAward": "PBF Check D",
     "pendingAward": "TODO: replace with the title of a QA award in Pending status",
     "returnedDraftAward": "TODO: replace with the title of a QA award returned to Draft with a rejection note"
   },
@@ -52,13 +55,13 @@
       "isMultiYearProject": "Yes",
       "years": "2"
     },
-    "countries": ["Kenya", "Malawi"],
-    "region": "Kenya - Nairobi",
+    "countries": ["Kenya"],
+    "region": "Kenya - Central",
     "postDraftEditable": {
-      "nickName": "DEV Sample Active Award",
+      "nickName": "CR  Demo Approve",
       "country": "Angola",
-      "region": "Cameroon - Center",
-      "useEgpafTemplate": "No"
+      "region": "Kenya - Central",
+      "useEgpafTemplate": "Yes"
     }
   },
 
