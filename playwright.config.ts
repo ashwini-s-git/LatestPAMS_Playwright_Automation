@@ -35,6 +35,7 @@ export default defineConfig({
     actionTimeout: 20_000,//Click/fill actions timeout 10 SEC
     navigationTimeout: 40_000, //page navigation timeout 30 SEC
   },
+  
   projects: [
     {
       name: 'chromium',
