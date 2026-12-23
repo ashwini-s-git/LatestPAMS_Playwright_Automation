@@ -49,6 +49,7 @@ test.describe('Award Information — Award Details', () => {
     // Step 1: Open an existing QA award whose workflow status is known
     // Expected: award opens on its Award Information tab
     await awardList.goto();
+
     await awardList.openAwardByTitle(d.existingAwards.activeTestAward);
     await awardInfo.expectLoaded();
 
