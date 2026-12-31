@@ -471,6 +471,30 @@ export default class AwardInformationPage extends BasePage {
       .locator('.line, li[class*="k-"], .k-chip, [class*="chip-label"]');
   }
 
+  /**
+   * Closes the Kendo MultiSelect dropdown and waits for the auto-save AJAX call to settle.
+   * Technical Areas are wired outside Angular's reactive form; Kendo fires its own save
+   * on the change event that is triggered when the dropdown is closed via Escape.
+   * Must be called after selectTechnicalAreaOption() before navigating away.
+   */
+  async saveTechnicalAreaSelection(): Promise<void> {
+    return runStep(this.page, 'Save Technical Area selection (Kendo auto-save)', async () => {
+      // Start listening BEFORE triggering the close so the response is never missed.
+      await Promise.all([
+        this.page.waitForResponse(
+          resp =>
+            (resp.request().method() === 'PUT' ||
+              resp.request().method() === 'PATCH' ||
+              resp.request().method() === 'POST') &&
+            resp.status() < 400,
+          { timeout: 15_000 },
+        ),
+        // Escape closes the Kendo MultiSelect and fires its change event → auto-save AJAX.
+        this.page.keyboard.press('Escape'),
+      ]);
+    });
+  }
+
   async setNarrativeSummary(text: string): Promise<void> {
     await actions.fill(this.page, this.narrativeSummaryInput, text, 'Narrative/Summary');
   }

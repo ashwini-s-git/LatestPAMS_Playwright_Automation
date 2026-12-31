@@ -77,13 +77,65 @@ function fmtDuration(ms: number): string {
   return `${m}m ${s}s`;
 }
 
+function cleanErrorMessage(error: {
+  message?: string;
+  stack?: string;
+  value?: string;
+} | undefined): string {
+  if (!error) return '';
+
+  const source = error.message ?? error.stack ?? error.value ?? '';
+  const cleaned = source
+    .replace(/\x1B\[[0-?]*[ -/]*[@-~]/g, '')
+    .replace(/\r\n/g, '\n')
+    .split('\n')
+    .filter((line, index, lines) => {
+      if (/^\s*at\s/.test(line)) return false;
+      if (/^\s*at [^(]+ \([^)]*\)$/.test(line)) return false;
+      if (/^\s*>{1,}\s/.test(line)) return false;
+      if (/^\s*\d+\s+\|/.test(line)) return false;
+      if (/^\s*\|\s*\^/.test(line)) return false;
+      if (index > 0 && line === lines[index - 1]) return false;
+      return true;
+    })
+    .join('\n')
+    .trim();
+
+  return cleaned.length > 4000 ? `${cleaned.slice(0, 3997)}...` : cleaned;
+}
+
+function getSkipReason(test: TestCase, result: TestResult): string {
+  const annotations = [...test.annotations, ...result.annotations];
+  const skipAnnotation = annotations.find(
+    (annotation) =>
+      (annotation.type === 'skip' || annotation.type === 'fixme') &&
+      Boolean(annotation.description?.trim()),
+  );
+
+  if (skipAnnotation?.description?.trim()) {
+    return skipAnnotation.description.trim();
+  }
+
+  const errorReason = cleanErrorMessage(result.error);
+  return errorReason || 'No skip reason was provided.';
+}
+
+function findFailedStepError(steps: StepRecord[]): string {
+  for (const step of steps) {
+    if (step.status === 'failed' && step.errorMessage) return step.errorMessage;
+    const childError = findFailedStepError(step.children);
+    if (childError) return childError;
+  }
+  return '';
+}
+
 function collectSteps(steps: TestStep[]): StepRecord[] {
   return steps.map((step) => ({
     title: step.title,
     category: step.category,
     status: step.error ? ('failed' as const) : ('passed' as const),
     duration: step.duration,
-    errorMessage: step.error?.message?.split('\n')[0] ?? '',
+    errorMessage: cleanErrorMessage(step.error),
     children: collectSteps(step.steps),
   }));
 }
@@ -128,6 +180,13 @@ export default class ExtentReporter implements Reporter {
       if (uri) screenshots.push(uri);
     }
 
+    const steps = collectSteps(result.steps);
+    const resultError = result.errors
+      .map((error) => cleanErrorMessage(error))
+      .find((message) => Boolean(message))
+      ?? cleanErrorMessage(result.error);
+    const failureReason = resultError || findFailedStepError(steps);
+
     const record: TestRecord = {
       id: test.id,
       title: test.title,
@@ -137,9 +196,9 @@ export default class ExtentReporter implements Reporter {
       startTime: result.startTime.toISOString(),
       retry: result.retry,
       tags: test.tags,
-      errorMessage: result.error?.message?.split('\n')[0] ?? '',
-      skipReason: result.annotations.find((a) => a.type === 'skip')?.description ?? '',
-      steps: collectSteps(result.steps),
+      errorMessage: result.status === 'skipped' ? '' : failureReason,
+      skipReason: result.status === 'skipped' ? getSkipReason(test, result) : '',
+      steps,
       screenshots,
       location: test.location ? `${path.basename(test.location.file)}:${test.location.line}` : '',
     };
@@ -391,6 +450,10 @@ body{font:14px/1.5 'Segoe UI',system-ui,sans-serif;background:var(--bg);color:va
 .skip-reason-box .sr-ic{font-size:14px;flex-shrink:0;margin-top:1px}
 .skip-reason-box .sr-text{flex:1;word-break:break-word}
 .skip-reason-box .sr-label{font-weight:700;color:var(--skip);margin-right:5px}
+.failure-reason-box{background:var(--fail-bg);border:1px solid #f5c6c3;border-radius:5px;padding:9px 13px;font-size:12px;color:var(--fail);display:flex;align-items:flex-start;gap:7px;margin-bottom:10px;white-space:pre-wrap;word-break:break-word}
+.failure-reason-box .fr-ic{font-size:14px;flex-shrink:0;margin-top:1px}
+.failure-reason-box .fr-text{flex:1}
+.failure-reason-box .fr-label{font-weight:700;margin-right:5px}
 
 /* ── Empty / misc ─────────────────────────────────────────────────── */
 .empty{text-align:center;padding:50px 20px;color:var(--muted);font-size:13px}
@@ -646,9 +709,10 @@ function row(t,i){
         (t.retry?'<span>Retry: <strong>'+t.retry+'</strong></span>':'')+
       '</div>'+
       (t.status==='skipped'&&t.skipReason?'<div class="skip-reason-box"><span class="sr-ic">&#8231;</span><span class="sr-text"><span class="sr-label">Skip Reason:</span>'+e(t.skipReason)+'</span></div>':'')+
+      (t.status!=='passed'&&t.status!=='skipped'?'<div class="failure-reason-box"><span class="fr-ic">&#10007;</span><span class="fr-text"><span class="fr-label">Failure Reason:</span>'+e(t.errorMessage||'No exact failure reason was captured.')+'</span></div>':'')+
       '<div class="d-tabs">'+
         '<span class="d-tab active" data-panel="steps" onclick="tab(this,'+i+')">Steps</span>'+
-        '<span class="d-tab" data-panel="err" onclick="tab(this,'+i+')">'+(t.status==='skipped'&&t.skipReason?'Skip Reason':'Error')+'</span>'+
+        '<span class="d-tab" data-panel="err" onclick="tab(this,'+i+')">'+(t.status==='skipped'&&t.skipReason?'Skip Reason':(t.status==='passed'?'Error':'Failure Reason'))+'</span>'+
         '<span class="d-tab" data-panel="shots" onclick="tab(this,'+i+')">Screenshots ('+t.screenshots.length+')</span>'+
       '</div>'+
       '<div class="d-panel active" id="p-steps-'+i+'">'+stepsHtml+'</div>'+

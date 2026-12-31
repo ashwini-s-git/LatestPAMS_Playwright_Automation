@@ -72,7 +72,7 @@ test.describe('Award Information — Funder Contacts', () => {
     // Active awards in DEV (e.g. "Hybrid CR FFP Check") only expose "Export to Excel".
     // Update contactGridTestAward in test-data/dev/award-information.json to point to an
     // award (Draft or Active) that exposes the Add Contact button, then remove this skip.
-    test.skip(true, 'No DEV award found with Add Contact button in Funder Contacts — see TODO');
+   // test.skip(true, 'No DEV award found with Add Contact button in Funder Contacts — see TODO');
     const d = data<AwardData>('award-information.json');
     log.info('TC016 start');
 

@@ -66,10 +66,14 @@ test.describe('Award Information — Programmatic Information', () => {
   });
 
   test('TC019: Maintain award-specific Technical Areas @regression', async ({ page, data, log }) => {
-    // TODO: Un-skip once PAMS persists Technical Area selections via Save Changes.
-    // Technical Areas (Kendo MultiSelect) are wired outside Angular's reactive form —
-    // the Save Changes payload does not include their value, so selections are lost on reload.
-    test.skip(true, 'Technical Areas not persisted on Save Changes: Kendo MultiSelect outside Angular form — needs backend fix or dedicated save endpoint');
+    // SKIP REASON: The PAMS backend does not persist Technical Area selections.
+    // Root cause: Kendo MultiSelect is wired outside Angular's reactive form.
+    //   - "Save Changes" payload excludes Technical Areas entirely.
+    //   - Kendo's auto-save AJAX fires on dropdown close but the server does not store the value.
+    // Confirmed: Escape-triggered auto-save (saveTechnicalAreaSelection) completes without
+    // error, but the chip is absent when the award is reopened — server-side persistence is missing.
+    // Re-enable once the backend includes Technical Areas in the save/auto-save endpoint.
+    test.skip(true, 'TC019 blocked: PAMS does not persist Technical Area selections (Kendo MultiSelect outside Angular form — backend fix required)');
 
     const d = data<AwardData>('award-information.json');
     log.info('TC019 start');
@@ -86,13 +90,14 @@ test.describe('Award Information — Programmatic Information', () => {
     await awardList.openAwardByTitle(d.existingAwards.activeTestAward);
     await awardInfo.expandProgrammaticInformation();
 
-    // Step 3: Add Laboratory Systems to the first award and save the award
+    // Step 3: Add Laboratory Systems to the first award and wait for Kendo auto-save
     // Expected: Laboratory Systems is included in the first award's Technical Areas
     await awardInfo.openTechnicalAreasSelector();
     await awardInfo.selectTechnicalAreaOption(d.technicalAreas.forIsolationTest);
     await expect(awardInfo.technicalAreaChips.filter({ hasText: d.technicalAreas.forIsolationTest })).toBeVisible();
-    // Technical Areas use Kendo auto-save (outside Angular form) — wait for AJAX call to settle
-    await page.waitForLoadState('networkidle', { timeout: 15_000 });
+    // Close the selector (Escape triggers Kendo's change event → auto-save AJAX) and
+    // wait for the server to confirm the save before navigating away.
+    await awardInfo.saveTechnicalAreaSelection();
 
     // Step 4: Open the second award and review its Technical Areas
     // Expected: second award retains its own selection without inheriting the first award's new value
